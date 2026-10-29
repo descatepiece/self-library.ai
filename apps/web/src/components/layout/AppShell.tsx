@@ -1,0 +1,82 @@
+import React, { useState } from 'react';
+import { Sidebar } from './Sidebar';
+import { Topbar } from './Topbar';
+import { motion, AnimatePresence } from 'motion/react';
+import { DocumentPreviewModal } from '../shared/DocumentPreviewModal';
+import { useLibrary } from '../../context/LibraryContext';
+import { useLocation } from 'wouter';
+import { useAppTheme } from '../../context/ThemeContext';
+
+export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { previewDoc, setPreviewDoc, setActiveLibraryId } = useLibrary();
+  const [, setLocation] = useLocation();
+  const { theme } = useAppTheme();
+
+  const handleAskDocument = (doc: any) => {
+    setActiveLibraryId(doc.libraryId);
+    setLocation('/app/ask');
+  };
+
+  const isBlack = theme === 'black';
+
+  return (
+    <div
+      data-theme="app"
+      data-app-theme={theme}
+      className={`app-theme ${isBlack ? 'app-theme-black' : 'app-theme-normal'} flex h-screen w-screen overflow-hidden bg-app-bg text-app-ink transition-colors duration-300`}
+      style={{
+        backgroundImage: isBlack
+          ? 'radial-gradient(circle at 50% 0%, #111413 0%, #060707 50%, #000000 100%)'
+          : 'radial-gradient(circle at 50% 0%, #FFFFFF 0%, #FAF8F5 60%, #F5F1EB 100%)',
+      }}
+    >
+      {/* Desktop Persistent Sidebar */}
+      <div className="hidden md:block h-full shrink-0">
+        <Sidebar />
+      </div>
+
+      {/* Mobile Drawer */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <div className="fixed inset-0 z-50 md:hidden flex">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="fixed inset-0 bg-black/40 backdrop-blur-xs"
+            />
+            <motion.div
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+              className="relative w-64 h-full bg-app-surface shadow-modal z-10"
+            >
+              <Sidebar onCloseMobile={() => setIsMobileMenuOpen(false)} />
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+        <Topbar onOpenMobileMenu={() => setIsMobileMenuOpen(true)} />
+
+        <main className="flex-1 overflow-y-auto px-4 sm:px-8 py-6 max-w-6xl w-full mx-auto">
+          {children}
+        </main>
+      </div>
+
+      {/* Global Document Preview Modal */}
+      <DocumentPreviewModal
+        doc={previewDoc}
+        onClose={() => setPreviewDoc(null)}
+        onAskDocument={handleAskDocument}
+      />
+    </div>
+  );
+};
+
