@@ -276,17 +276,17 @@ export const AskYourNotesPage: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-8rem)] space-y-3">
+    <div className="flex flex-col flex-1 min-h-0 space-y-3">
       {/* Scope & Grounding Control Bar */}
-      <div className="p-3 rounded-lg bg-app-surface border border-app-border flex flex-wrap items-center justify-between gap-3 shadow-subtle shrink-0">
+      <div className="p-3 rounded-lg bg-[var(--surface)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-3 shadow-subtle shrink-0">
         <div className="flex flex-wrap items-center gap-3">
           {/* Library Scope */}
           <div className="flex items-center gap-1.5 text-xs">
-            <span className="text-app-ink-tertiary">Library:</span>
+            <span className="text-[var(--text-soft)]">Library:</span>
             <select
               value={activeLibrary?.id || ''}
               onChange={(e) => setActiveLibraryId(e.target.value)}
-              className="bg-app-bg border border-app-border rounded px-2 py-1 text-app-ink font-medium focus:outline-none focus:border-accent text-xs"
+              className="bg-[var(--surface-2)] border border-[var(--border)] rounded px-2 py-1 text-[var(--text)] font-medium focus:outline-none focus:border-[var(--primary)] text-xs"
             >
               {libraries.map((l) => (
                 <option key={l.id} value={l.id}>
@@ -297,12 +297,12 @@ export const AskYourNotesPage: React.FC = () => {
           </div>
 
           {/* File Scope */}
-          <div className="hidden sm:flex items-center gap-1.5 text-xs pl-2 border-l border-app-border">
-            <span className="text-app-ink-tertiary">File Scope:</span>
+          <div className="hidden sm:flex items-center gap-1.5 text-xs pl-2 border-l border-[var(--border)]">
+            <span className="text-[var(--text-soft)]">File Scope:</span>
             <select
               value={selectedFileScope}
               onChange={(e) => setSelectedFileScope(e.target.value)}
-              className="bg-app-bg border border-app-border rounded px-2 py-1 text-app-ink text-xs focus:outline-none focus:border-accent max-w-[150px] truncate"
+              className="bg-[var(--surface-2)] border border-[var(--border)] rounded px-2 py-1 text-[var(--text)] text-xs focus:outline-none focus:border-[var(--primary)] max-w-[150px] truncate"
             >
               <option value="all">Entire Library ({readyDocs.length} ready files)</option>
               {readyDocs.map((d) => (
@@ -314,12 +314,12 @@ export const AskYourNotesPage: React.FC = () => {
           </div>
 
           {/* Language Selector */}
-          <div className="flex items-center gap-1.5 text-xs pl-2 border-l border-app-border">
-            <span className="text-app-ink-tertiary">Language:</span>
+          <div className="flex items-center gap-1.5 text-xs pl-2 border-l border-[var(--border)]">
+            <span className="text-[var(--text-soft)]">Language:</span>
             <select
               value={language}
               onChange={(e) => setLanguage(e.target.value as LanguageCode)}
-              className="bg-app-bg border border-app-border rounded px-2 py-1 text-app-ink text-xs focus:outline-none focus:border-accent"
+              className="bg-[var(--surface-2)] border border-[var(--border)] rounded px-2 py-1 text-[var(--text)] text-xs focus:outline-none focus:border-[var(--primary)]"
             >
               <option value="hinglish">Hinglish (Hindi-English)</option>
               <option value="en">English (Standard)</option>
@@ -330,12 +330,12 @@ export const AskYourNotesPage: React.FC = () => {
           </div>
 
           {/* Answer Style */}
-          <div className="hidden md:flex items-center gap-1.5 text-xs pl-2 border-l border-app-border">
-            <span className="text-app-ink-tertiary">Style:</span>
+          <div className="hidden md:flex items-center gap-1.5 text-xs pl-2 border-l border-[var(--border)]">
+            <span className="text-[var(--text-soft)]">Style:</span>
             <select
               value={answerStyle}
               onChange={(e) => setAnswerStyle(e.target.value as AnswerStyle)}
-              className="bg-app-bg border border-app-border rounded px-2 py-1 text-app-ink text-xs focus:outline-none focus:border-accent"
+              className="bg-[var(--surface-2)] border border-[var(--border)] rounded px-2 py-1 text-[var(--text)] text-xs focus:outline-none focus:border-[var(--primary)]"
             >
               <option value="short">Short &amp; Concise</option>
               <option value="detailed">Detailed Study</option>
@@ -361,8 +361,8 @@ export const AskYourNotesPage: React.FC = () => {
             className={cn(
               'px-2.5 py-1 rounded text-xs font-medium border flex items-center gap-1.5 transition-colors cursor-pointer',
               mode === 'strict'
-                ? 'bg-study-success-bg text-study-success border-study-success-border'
-                : 'bg-study-warning-bg text-study-warning border-study-warning-border'
+                ? 'bg-[var(--success-soft)] text-[var(--success)] border-[var(--success)]/30'
+                : 'bg-[var(--warning-soft)] text-[var(--warning)] border-[var(--warning)]/30'
             )}
             title="Toggle between Strict Grounded mode and Extended mode"
           >
@@ -373,7 +373,7 @@ export const AskYourNotesPage: React.FC = () => {
       </div>
 
       {/* Messages Scroll Container */}
-      <div className="flex-1 overflow-y-auto p-4 rounded-xl bg-app-surface border border-app-border shadow-subtle space-y-4">
+      <div className="flex-1 overflow-y-auto p-4 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-1 space-y-4">
         {messages.map((msg) => (
           <motion.div
             key={msg.id}
@@ -386,17 +386,18 @@ export const AskYourNotesPage: React.FC = () => {
               className={cn(
                 'max-w-[88%] sm:max-w-[80%] rounded-xl p-4 text-xs sm:text-sm leading-relaxed',
                 msg.role === 'user'
-                  ? 'bg-accent text-white shadow-subtle'
+                  ? 'bg-[var(--primary)] text-[var(--primary-fg)] shadow-1'
                   : msg.isRefusal
-                  ? 'bg-study-error-bg/60 border border-study-error-border text-app-ink'
-                  : 'bg-app-bg border border-app-border text-app-ink'
+                  ? 'bg-[var(--info-soft)] border border-[var(--info)]/30 text-[var(--text)]'
+                  : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--text)]'
               )}
             >
               <div className="flex items-center justify-between gap-2 mb-1.5 text-[10px] font-mono opacity-80">
                 <span>{msg.role === 'user' ? 'You' : 'Self Library'}</span>
                 {msg.isRefusal && (
-                  <span className="text-study-error font-semibold uppercase tracking-wider">
-                    Outside Notes Refusal
+                  <span className="text-[var(--info)] font-semibold uppercase tracking-wider flex items-center gap-1">
+                    <Info className="w-3 h-3" />
+                    Not In Your Notes
                   </span>
                 )}
               </div>
@@ -406,9 +407,9 @@ export const AskYourNotesPage: React.FC = () => {
 
               {/* Citations Badges */}
               {msg.citations && msg.citations.length > 0 && (
-                <div className="mt-3 pt-2.5 border-t border-app-border flex flex-wrap items-center gap-1.5">
-                  <span className="text-[10px] font-mono text-app-ink-tertiary flex items-center gap-1">
-                    <FileText className="w-3 h-3 text-accent" />
+                <div className="mt-3 pt-2.5 border-t border-[var(--border)] flex flex-wrap items-center gap-1.5">
+                  <span className="text-[10px] font-mono text-[var(--text-soft)] flex items-center gap-1">
+                    <FileText className="w-3 h-3 text-[var(--primary)]" />
                     Verified Citations:
                   </span>
                   {msg.citations.map((c, idx) => (
@@ -424,16 +425,16 @@ export const AskYourNotesPage: React.FC = () => {
 
               {/* Assistant Message Actions */}
               {msg.role === 'assistant' && msg.id !== 'msg-initial' && (
-                <div className="mt-3 pt-2 border-t border-app-border flex items-center justify-between text-xs text-app-ink-tertiary">
+                <div className="mt-3 pt-2 border-t border-[var(--border)] flex items-center justify-between text-xs text-[var(--text-soft)]">
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => handleCopy(msg.id, msg.content)}
                       aria-label="Copy answer to clipboard"
-                      className="p-1 rounded hover:text-app-ink hover:bg-app-surface-muted transition-colors flex items-center gap-1 cursor-pointer"
+                      className="p-1 rounded hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors flex items-center gap-1 cursor-pointer"
                       title="Copy response"
                     >
                       {copiedId === msg.id ? (
-                        <Check className="w-3 h-3 text-study-success" />
+                        <Check className="w-3 h-3 text-[var(--success)]" />
                       ) : (
                         <Copy className="w-3 h-3" />
                       )}
@@ -442,7 +443,7 @@ export const AskYourNotesPage: React.FC = () => {
                     <button
                       onClick={() => handleSendQuery(messages[messages.length - 2]?.content || '')}
                       aria-label="Regenerate answer"
-                      className="p-1 rounded hover:text-app-ink hover:bg-app-surface-muted transition-colors flex items-center gap-1 cursor-pointer"
+                      className="p-1 rounded hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors flex items-center gap-1 cursor-pointer"
                       title="Regenerate response"
                     >
                       <RotateCcw className="w-3 h-3" />
@@ -455,8 +456,8 @@ export const AskYourNotesPage: React.FC = () => {
                       onClick={() => handleFeedback(msg.id, 1)}
                       aria-label="Mark answer as helpful and grounded"
                       className={cn(
-                        'p-1 rounded hover:text-app-ink transition-colors cursor-pointer',
-                        msg.feedback === 1 && 'text-study-success'
+                        'p-1 rounded hover:text-[var(--text)] transition-colors cursor-pointer',
+                        msg.feedback === 1 && 'text-[var(--success)]'
                       )}
                       title="Helpful grounded answer"
                     >
@@ -466,8 +467,8 @@ export const AskYourNotesPage: React.FC = () => {
                       onClick={() => handleFeedback(msg.id, -1)}
                       aria-label="Mark answer as unhelpful or ungrounded"
                       className={cn(
-                        'p-1 rounded hover:text-app-ink transition-colors cursor-pointer',
-                        msg.feedback === -1 && 'text-study-error'
+                        'p-1 rounded hover:text-[var(--text)] transition-colors cursor-pointer',
+                        msg.feedback === -1 && 'text-[var(--danger)]'
                       )}
                       title="Unhelpful or ungrounded"
                     >
@@ -481,8 +482,8 @@ export const AskYourNotesPage: React.FC = () => {
         ))}
 
         {isStreaming && (
-          <div className="flex items-center gap-2 text-xs text-app-ink-secondary p-3 rounded-lg bg-app-bg border border-app-border w-fit font-mono">
-            <span className="w-2 h-2 rounded-full bg-accent animate-ping" />
+          <div className="flex items-center gap-2 text-xs text-[var(--text-soft)] p-3 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] w-fit font-mono">
+            <span className="w-2 h-2 rounded-full bg-[var(--primary)] animate-ping" />
             <span>Retrieving chunks via Reciprocal Rank Fusion &amp; generating grounded response...</span>
           </div>
         )}
@@ -491,7 +492,7 @@ export const AskYourNotesPage: React.FC = () => {
       </div>
 
       {/* Composer Input Bar */}
-      <div className="p-3 rounded-xl bg-app-surface border border-app-border shadow-card shrink-0">
+      <div className="p-3 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-1 shrink-0">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -513,11 +514,11 @@ export const AskYourNotesPage: React.FC = () => {
                 ? 'तुमच्या नोट्समधून कोणताही प्रश्न विचारा...'
                 : 'Ask any question strictly from your notes...'
             }
-            className="flex-1 px-3.5 py-2 text-xs sm:text-sm rounded-lg bg-app-bg text-app-ink border border-app-border placeholder:text-app-ink-muted focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent"
+            className="flex-1 px-3.5 py-2 text-xs sm:text-sm rounded-lg bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)] placeholder:text-[var(--text-soft)] focus:outline-none focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)]"
           />
           <Button
             type="submit"
-            variant="primary"
+            variant="cta"
             size="md"
             disabled={!inputQuery.trim() || isStreaming}
             icon={<Send className="w-3.5 h-3.5" />}
@@ -526,7 +527,7 @@ export const AskYourNotesPage: React.FC = () => {
           </Button>
         </form>
 
-        <div className="flex items-center justify-between mt-2 pt-2 border-t border-app-border text-[11px] text-app-ink-tertiary">
+        <div className="flex items-center justify-between mt-2 pt-2 border-t border-[var(--border)] text-[11px] text-[var(--text-soft)]">
           <span>Answers are strictly grounded in your selected library. Tap citations for proof.</span>
           <span className="hidden sm:inline font-mono">p95 Latency &lt; 2s</span>
         </div>

@@ -6,25 +6,21 @@ import {
   HelpCircle,
   Menu,
   ChevronDown,
-  User,
   LogOut,
   Settings,
-  Sparkles,
-  BookOpen,
-  ShieldCheck,
+  Languages,
   Sun,
   Moon,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLibrary } from '../../context/LibraryContext';
 import { useAppTheme } from '../../context/ThemeContext';
-import { Badge } from '../ui/Badge';
 
 export const Topbar: React.FC<{ onOpenMobileMenu?: () => void }> = ({ onOpenMobileMenu }) => {
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const { user, signOut } = useAuth();
   const { activeLibrary, libraries, setActiveLibraryId } = useLibrary();
-  const { theme, toggleTheme } = useAppTheme();
+  const { isDark, toggleTheme } = useAppTheme();
   const [location] = useLocation();
 
   const getPageTitle = () => {
@@ -39,32 +35,32 @@ export const Topbar: React.FC<{ onOpenMobileMenu?: () => void }> = ({ onOpenMobi
   };
 
   return (
-    <header className="h-14 border-b border-champagne/15 bg-mocha-800 px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-30 select-none">
-      {/* Left: Mobile hamburger + Context / Title */}
-      <div className="flex items-center gap-3">
+    <header className="sticky top-0 z-40 shrink-0 w-full h-14 border-b border-[var(--border)] bg-[var(--sidebar)] px-4 sm:px-6 flex items-center justify-between gap-4 select-none">
+      {/* Left: Mobile hamburger + Section Title + Scope */}
+      <div className="flex items-center gap-3 min-w-0">
         {onOpenMobileMenu && (
           <button
             onClick={onOpenMobileMenu}
             aria-label="Open navigation menu"
-            className="md:hidden p-1.5 rounded-md text-app-ink-secondary hover:text-app-ink hover:bg-mocha-700/50 transition-colors cursor-pointer"
+            className="md:hidden p-1.5 rounded-md text-[var(--text-soft)] hover:text-[var(--text)] hover:bg-[var(--surface-3)] transition-colors cursor-pointer"
           >
             <Menu className="w-5 h-5" />
           </button>
         )}
 
-        <div className="flex items-center gap-2.5">
-          <h2 className="text-sm font-semibold text-app-ink tracking-tight font-serif">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <h2 className="text-sm font-semibold text-[var(--text)] tracking-tight truncate">
             {getPageTitle()}
           </h2>
 
           {activeLibrary && (location.startsWith('/app/ask') || location.startsWith('/app/tests')) && (
-            <div className="hidden sm:flex items-center gap-1.5 pl-2.5 border-l border-champagne/15">
-              <span className="text-xs text-app-ink-tertiary">Scope:</span>
+            <div className="hidden sm:flex items-center gap-1.5 pl-2.5 border-l border-[var(--border)]">
+              <span className="text-xs text-[var(--text-soft)]">Scope:</span>
               <select
                 aria-label="Select study library scope"
                 value={activeLibrary.id}
                 onChange={(e) => setActiveLibraryId(e.target.value)}
-                className="bg-mocha-900 border border-champagne/20 text-xs rounded px-2 py-1 text-champagne font-medium focus:outline-none focus:border-champagne"
+                className="bg-[var(--surface)] border border-[var(--border)] text-xs rounded px-2 py-1 text-[var(--text)] font-medium focus:outline-none focus:border-[var(--primary)]"
               >
                 {libraries.map((l) => (
                   <option key={l.id} value={l.id}>
@@ -77,50 +73,56 @@ export const Topbar: React.FC<{ onOpenMobileMenu?: () => void }> = ({ onOpenMobi
         </div>
       </div>
 
-      {/* Right: Search, Help, Profile */}
-      <div className="flex items-center gap-3">
-        {/* Quick Search Trigger */}
-        <div className="hidden md:flex items-center gap-2 px-2.5 py-1.5 rounded-md bg-mocha-900/90 border border-champagne/15 text-xs text-app-ink-tertiary w-48 focus-within:border-champagne focus-within:ring-1 focus-within:ring-champagne">
-          <Search className="w-3.5 h-3.5 text-champagne/70" />
-          <span className="text-app-ink-secondary">Search notes...</span>
+      {/* Right: Language chip, Search, Theme toggle, Help, Profile */}
+      <div className="flex items-center gap-2.5 shrink-0">
+        {/* Language Chip (DESIGN.md #5) */}
+        <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[var(--surface)] border border-[var(--border)] text-xs text-[var(--text-soft)]">
+          <Languages className="w-3.5 h-3.5 text-[var(--primary)]" />
+          <span className="font-medium text-[var(--text)]">Hinglish</span>
+        </div>
+
+        {/* Quick Search */}
+        <div className="hidden lg:flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs text-[var(--text-soft)] w-44 focus-within:border-[var(--primary)] focus-within:ring-1 focus-within:ring-[var(--primary)]">
+          <Search className="w-3.5 h-3.5 text-[var(--text-faint)]" />
+          <span className="text-[var(--text-faint)]">Search notes...</span>
         </div>
 
         {/* Public Website Link */}
         <Link
           href="/"
-          className="text-xs text-app-ink-secondary hover:text-champagne hidden sm:flex items-center gap-1 transition-colors"
+          className="text-xs text-[var(--text-soft)] hover:text-[var(--text)] hidden sm:flex items-center gap-1 transition-colors px-2 py-1"
         >
           <span>Overview</span>
         </Link>
 
-        {/* Theme Switcher Toggle (Sun / Moon) */}
+        {/* Theme Switcher Toggle (Sun / Moon) - DESIGN.md #7 */}
         <button
           onClick={toggleTheme}
-          aria-label={theme === 'black' ? 'Switch to Bright Mode' : 'Switch to Black Mode'}
-          title={theme === 'black' ? 'Switch to Bright Mode' : 'Switch to Black Mode'}
-          className="relative flex items-center gap-1 p-1.5 rounded-lg border border-champagne/20 bg-mocha-900/80 hover:bg-mocha-700/60 text-app-ink transition-all cursor-pointer"
+          aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          className="relative flex items-center gap-1.5 p-1.5 px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-3)] text-[var(--text)] transition-all cursor-pointer"
         >
           <motion.div
             initial={false}
-            animate={{ rotate: theme === 'black' ? 0 : 180, scale: [0.85, 1] }}
+            animate={{ rotate: isDark ? 0 : 180, scale: [0.88, 1] }}
             transition={{ type: 'spring', stiffness: 300, damping: 20 }}
             className="flex items-center justify-center"
           >
-            {theme === 'black' ? (
+            {isDark ? (
               <Moon className="w-4 h-4 text-emerald-400" />
             ) : (
               <Sun className="w-4 h-4 text-amber-500" />
             )}
           </motion.div>
-          <span className="hidden lg:inline text-[11px] font-medium text-app-ink-secondary px-1">
-            {theme === 'black' ? 'Black' : 'Bright'}
+          <span className="hidden sm:inline text-[11px] font-medium text-[var(--text-soft)]">
+            {isDark ? 'Dark' : 'Light'}
           </span>
         </button>
 
         {/* Help icon */}
         <Link
           href="/about"
-          className="p-1.5 rounded-md text-app-ink-tertiary hover:text-champagne hover:bg-mocha-700/50 transition-colors"
+          className="p-1.5 rounded-md text-[var(--text-soft)] hover:text-[var(--text)] hover:bg-[var(--surface)] transition-colors"
           title="About Self Library"
           aria-label="About Self Library"
         >
@@ -134,15 +136,15 @@ export const Topbar: React.FC<{ onOpenMobileMenu?: () => void }> = ({ onOpenMobi
             aria-expanded={showProfileMenu}
             aria-haspopup="menu"
             aria-label="Student profile menu"
-            className="flex items-center gap-2 p-1 pl-1.5 rounded-md hover:bg-mocha-700/50 text-xs text-app-ink font-medium transition-colors cursor-pointer"
+            className="flex items-center gap-2 p-1 pl-1.5 rounded-lg hover:bg-[var(--surface)] text-xs text-[var(--text)] font-medium transition-colors cursor-pointer"
           >
-            <div className="w-6 h-6 rounded-full bg-champagne/20 text-champagne border border-champagne/30 flex items-center justify-center font-bold text-xs">
+            <div className="w-6 h-6 rounded-full bg-[var(--primary)] text-[var(--primary-fg)] flex items-center justify-center font-bold text-xs">
               {user?.displayName ? user.displayName.charAt(0).toUpperCase() : 'S'}
             </div>
-            <span className="hidden sm:inline-block max-w-[100px] truncate">
+            <span className="hidden sm:inline-block max-w-[100px] truncate text-[var(--text)]">
               {user?.displayName || 'Student'}
             </span>
-            <ChevronDown className="w-3.5 h-3.5 text-app-ink-tertiary" />
+            <ChevronDown className="w-3.5 h-3.5 text-[var(--text-soft)]" />
           </button>
 
           <AnimatePresence>
@@ -159,14 +161,14 @@ export const Topbar: React.FC<{ onOpenMobileMenu?: () => void }> = ({ onOpenMobi
                   exit={{ opacity: 0, y: -4, scale: 0.98 }}
                   transition={{ duration: 0.15, ease: 'easeOut' }}
                   role="menu"
-                  className="absolute right-0 mt-2 w-52 bg-mocha-800 rounded-lg border border-champagne/25 shadow-popover py-1 z-40 text-xs"
+                  className="absolute right-0 mt-2 w-52 bg-[var(--surface)] rounded-xl border border-[var(--border)] shadow-2 py-1 z-40 text-xs"
                 >
-                  <div className="px-3 py-2 border-b border-champagne/15">
-                    <div className="font-semibold text-app-ink truncate">{user?.displayName}</div>
-                    <div className="text-[11px] text-app-ink-tertiary truncate">{user?.email}</div>
+                  <div className="px-3 py-2 border-b border-[var(--border)]">
+                    <div className="font-semibold text-[var(--text)] truncate">{user?.displayName}</div>
+                    <div className="text-[11px] text-[var(--text-soft)] truncate">{user?.email}</div>
                     <div className="mt-1">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-champagne/15 text-champagne border border-champagne/30">
-                        {user?.plan === 'pro' ? 'Pro Plan' : 'Free Plan'}
+                      <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)]">
+                        {user?.plan === 'pro' ? 'Pro Plan' : 'Free Student'}
                       </span>
                     </div>
                   </div>
@@ -174,28 +176,19 @@ export const Topbar: React.FC<{ onOpenMobileMenu?: () => void }> = ({ onOpenMobi
                   <Link
                     href="/app/settings"
                     onClick={() => setShowProfileMenu(false)}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-app-ink-secondary hover:text-champagne hover:bg-mocha-700/50 transition-colors"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-[var(--text-soft)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors"
                   >
-                    <Settings className="w-3.5 h-3.5 text-champagne/70" />
+                    <Settings className="w-3.5 h-3.5 text-[var(--text-soft)]" />
                     <span>Settings &amp; Preferences</span>
                   </Link>
 
-                  <Link
-                    href="/privacy"
-                    onClick={() => setShowProfileMenu(false)}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-app-ink-secondary hover:text-champagne hover:bg-mocha-700/50 transition-colors"
-                  >
-                    <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
-                    <span>Privacy &amp; Data Deletion</span>
-                  </Link>
-
-                  <div className="border-t border-champagne/15 mt-1 pt-1">
+                  <div className="border-t border-[var(--border)] pt-1">
                     <button
                       onClick={() => {
                         setShowProfileMenu(false);
                         signOut();
                       }}
-                      className="w-full flex items-center gap-2 px-3 py-2 text-study-error hover:bg-study-error-bg/50 transition-colors text-left cursor-pointer"
+                      className="w-full flex items-center gap-2 px-3 py-2 text-[var(--danger)] hover:bg-[var(--danger-soft)] cursor-pointer"
                     >
                       <LogOut className="w-3.5 h-3.5" />
                       <span>Sign Out</span>
