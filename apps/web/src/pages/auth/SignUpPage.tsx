@@ -20,16 +20,12 @@ export const SignUpPage: React.FC = () => {
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || !name.trim()) return;
-
-    if (isMinor && !hasParentalConsent) {
-      showToast('Parental consent is required for students under 18 under DPDP Act 2023.', 'error');
-      return;
-    }
+    if (!email.trim() || !name.trim() || !password) return;
+    if (isMinor && !hasParentalConsent) return;
 
     try {
       setIsLoading(true);
-      await signUp(email, name, isMinor);
+      await signUp(email, name, password, isMinor, hasParentalConsent);
       showToast('Account created! Welcome to Self Library.', 'success');
       setLocation('/app');
     } catch {
@@ -87,33 +83,10 @@ export const SignUpPage: React.FC = () => {
               required
             />
 
-            {/* DPDP Act 2023 Age & Parental Consent Flow */}
-            <div className="pt-2 border-t border-app-border space-y-2 text-xs">
-              <label className="flex items-start gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={isMinor}
-                  onChange={(e) => setIsMinor(e.target.checked)}
-                  className="mt-0.5 rounded border-app-border text-accent focus:ring-accent"
-                />
-                <span className="text-app-ink-secondary leading-normal">
-                  I am under 18 years of age (School / Minor student).
-                </span>
-              </label>
-
-              {isMinor && (
-                <label className="flex items-start gap-2 cursor-pointer p-2.5 rounded bg-study-warning-bg/40 border border-study-warning-border">
-                  <input
-                    type="checkbox"
-                    checked={hasParentalConsent}
-                    onChange={(e) => setHasParentalConsent(e.target.checked)}
-                    className="mt-0.5 rounded border-app-border text-accent focus:ring-accent"
-                  />
-                  <span className="text-[11px] text-app-ink leading-normal">
-                    My parent or legal guardian consents to this educational account as required by the <strong>India DPDP Act 2023</strong>.
-                  </span>
-                </label>
-              )}
+            {/* Open to all learners */}
+            <div className="pt-2 border-t border-app-border text-xs text-app-ink-secondary flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
+              <span>Open to school, college, and lifelong students of all stages.</span>
             </div>
 
             <Button

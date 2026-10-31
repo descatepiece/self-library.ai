@@ -15,6 +15,9 @@ import {
 const API_BASE_URL = 'http://localhost:8000';
 
 // Default initial state for local persistent fallback when backend is offline
+const ALLOWED_EXTENSIONS = ['.pdf', '.pptx', '.docx', '.txt', '.md', '.jpg', '.jpeg', '.png', '.webp'];
+const MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024; // 20 MB from PRD F2
+
 const STORAGE_KEYS = {
   USER: 'selflib_user',
   LIBRARIES: 'selflib_libraries',
@@ -191,7 +194,8 @@ function loadFromStorage<T>(key: string, fallback: T): T {
   try {
     const item = localStorage.getItem(key);
     return item ? JSON.parse(item) : fallback;
-  } catch {
+  } catch (e) {
+    console.warn(`[self-library] Corrupt localStorage for "${key}", resetting to default.`, e);
     return fallback;
   }
 }
@@ -251,12 +255,32 @@ export const api = {
     libraryId: string,
     file: { name: string; size: number; type: string }
   ): Promise<StudyDocument> {
+    // 1. File type validation (defense in depth; mirrors UploadDropzone)
+    const ext = '.' + file.name.split('.').pop()?.toLowerCase();
+    if (!ALLOWED_EXTENSIONS.includes(ext)) {
+      throw new Error(`"${file.name}" is in an unsupported format. Allowed: ${ALLOWED_EXTENSIONS.join(', ')}.`);
+    }
+
+    // 2. File size validation (PRD F2: 20 MB per file)
+    if (file.size > MAX_FILE_SIZE_BYTES) {
+      throw new Error(`"${file.name}" exceeds the 20 MB file-size limit.`);
+    }
+
     const docs = await this.getDocuments();
+
+    // 3. Duplicate detection (PRD F2): same filename within the same library is a duplicate
+    const isDuplicate = docs.some(
+      (d) => d.libraryId === libraryId && d.filename.toLowerCase() === file.name.trim().toLowerCase()
+    );
+    if (isDuplicate) {
+      throw new Error(`"${file.name}" already exists in this library. Duplicate uploads are not allowed.`);
+    }
+
     const newDoc: StudyDocument = {
       id: `doc-${Date.now()}`,
       libraryId,
       ownerId: 'user-default',
-      filename: file.name,
+      filename: file.name.trim(),
       mimeType: file.type || 'application/pdf',
       sizeBytes: file.size,
       storageKey: `s3_enc_${Math.random().toString(36).substring(2, 10)}`,

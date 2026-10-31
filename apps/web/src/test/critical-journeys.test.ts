@@ -60,6 +60,11 @@ describe('Critical Student Journey: Library & Ingestion Pipeline', () => {
     await api.deleteDocument(doc.id);
     const docs = await api.getDocuments(lib.id);
     expect(docs.length).toBe(0);
+
+    // Library document count must also decrease
+    const libraries = await api.getLibraries();
+    const updatedLib = libraries.find((l) => l.id === lib.id);
+    expect(updatedLib?.documentCount).toBe(0);
   });
 });
 

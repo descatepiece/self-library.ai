@@ -6,11 +6,12 @@ import { DocumentPreviewModal } from '../shared/DocumentPreviewModal';
 import { useLibrary } from '../../context/LibraryContext';
 import { useLocation } from 'wouter';
 import { useAppTheme } from '../../context/ThemeContext';
+import { cn } from '../../lib/utils';
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { previewDoc, setPreviewDoc, setActiveLibraryId } = useLibrary();
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
   const { theme } = useAppTheme();
 
   const handleAskDocument = (doc: any) => {
@@ -22,17 +23,22 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
   return (
     <div
-      data-theme="app"
+      data-theme={isBlack ? 'dark' : 'light'}
       data-app-theme={theme}
-      className={`app-theme ${isBlack ? 'app-theme-black' : 'app-theme-normal'} flex h-screen w-screen overflow-hidden bg-app-bg text-app-ink transition-colors duration-300`}
-      style={{
-        backgroundImage: isBlack
-          ? 'radial-gradient(circle at 50% 0%, #111413 0%, #060707 50%, #000000 100%)'
-          : 'radial-gradient(circle at 50% 0%, #FFFFFF 0%, #FAF8F5 60%, #F5F1EB 100%)',
-      }}
+      className={`app-theme relative flex h-screen w-screen overflow-hidden bg-[var(--bg)] text-[var(--text)] transition-colors duration-200 font-sans`}
     >
+      {/* Cinematic Blurred Background Wallpaper Overlay */}
+      <div
+        className="absolute inset-0 pointer-events-none z-0 bg-cover bg-center bg-no-repeat transition-opacity duration-500"
+        style={{
+          backgroundImage: 'url(/bg-hero.jpg)',
+          filter: isBlack ? 'blur(55px) brightness(0.28) saturate(1.2)' : 'blur(55px) brightness(0.92) opacity(0.35)',
+          transform: 'scale(1.15)', // prevent blur white edge leak
+        }}
+      />
+
       {/* Desktop Persistent Sidebar */}
-      <div className="hidden md:block h-full shrink-0">
+      <div className="hidden md:block h-full shrink-0 border-r border-[var(--border)] relative z-10">
         <Sidebar />
       </div>
 
@@ -62,10 +68,17 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       </AnimatePresence>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative z-10">
         <Topbar onOpenMobileMenu={() => setIsMobileMenuOpen(true)} />
 
-        <main className="flex-1 overflow-y-auto px-4 sm:px-8 py-6 max-w-6xl w-full mx-auto">
+        <main
+          className={cn(
+            'flex-1 px-4 sm:px-8 max-w-6xl w-full mx-auto',
+            location.startsWith('/app/ask')
+              ? 'overflow-hidden flex flex-col py-3 sm:py-4 h-[calc(100vh-3.5rem)]'
+              : 'overflow-y-auto py-6'
+          )}
+        >
           {children}
         </main>
       </div>

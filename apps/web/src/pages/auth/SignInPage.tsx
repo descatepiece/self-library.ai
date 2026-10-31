@@ -16,15 +16,15 @@ export const SignInPage: React.FC = () => {
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) return;
+    if (!email.trim() || !password) return;
 
     try {
       setIsLoading(true);
-      await signIn(email);
+      await signIn(email, password);
       showToast('Signed in successfully', 'success');
       setLocation('/app');
     } catch {
-      showToast('Failed to sign in', 'error');
+      showToast('Failed to sign in. Check your email and password.', 'error');
     } finally {
       setIsLoading(false);
     }
