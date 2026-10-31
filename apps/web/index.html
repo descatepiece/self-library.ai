@@ -1,18 +1,38 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍉</text></svg>" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Self Library - 3D Multilingual AI Study Platform</title>
-    <!-- Fonts: Inter, JetBrains Mono, Noto Sans Devanagari, Noto Sans Kannada -->
+    <title>Self Library — Tumhare Notes, Tumhari Language</title>
+    <!-- Fonts: Inter, Noto Sans Devanagari, Noto Sans Kannada, Fraunces -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Zero-flash theme initialization (DESIGN.md #7) -->
+    <script>
+      (function() {
+        try {
+          var saved = localStorage.getItem('self_library_theme') || localStorage.getItem('self_library_app_theme') || localStorage.getItem('self_library_public_theme');
+          var isDark = saved ? (saved === 'dark' || saved === 'black') : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var root = document.documentElement;
+          if (isDark) {
+            root.classList.add('dark');
+            root.classList.remove('light');
+            root.setAttribute('data-theme', 'dark');
+            root.style.colorScheme = 'dark';
+          } else {
+            root.classList.add('light');
+            root.classList.remove('dark');
+            root.setAttribute('data-theme', 'light');
+            root.style.colorScheme = 'light';
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-[#070a10] text-slate-100 antialiased selection:bg-watermelon-500 selection:text-white min-h-screen overflow-x-hidden">
+  <body class="bg-[var(--bg)] text-[var(--text)] antialiased min-h-screen overflow-x-hidden selection:bg-[var(--primary-soft)] selection:text-[var(--text)]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-
