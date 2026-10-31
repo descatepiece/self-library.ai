@@ -8,7 +8,7 @@ export interface LogoMarkProps {
 export const LogoMark: React.FC<LogoMarkProps> = ({ size = 32, className = '' }) => {
   return (
     <img
-      src="/logo.svg"
+      src="/self-library-logo.svg"
       width={size}
       height={size}
       role="img"
@@ -20,4 +20,3 @@ export const LogoMark: React.FC<LogoMarkProps> = ({ size = 32, className = '' })
     />
   );
 };
-

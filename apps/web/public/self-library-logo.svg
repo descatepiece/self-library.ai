@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Self Library logo: graduation cap over an open book with an AI sparkle">
+  <rect width="64" height="64" rx="16" fill="#4D0E13"/>
+  <!-- Cap base -->
+  <path d="M19 24.5V30.5C19 33.5 23.5 35.5 29 35.5C34.5 35.5 39 33.5 39 30.5V24.5L29 29Z" fill="#C8A49F"/>
+  <!-- Graduation-cap board -->
+  <path d="M29 12L47 20.5L29 29L11 20.5Z" fill="#EEE4DA"/>
+  <!-- Tassel -->
+  <path d="M44 22V31" stroke="#EEE4DA" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="44" cy="32.5" r="2" fill="#D8C4AC"/>
+  <!-- AI sparkle -->
+  <path d="M51 7L52.9 12.1L58 14L52.9 15.9L51 21L49.1 15.9L44 14L49.1 12.1Z" fill="#C8A49F"/>
+  <!-- Open book -->
+  <path d="M32 40C27 38 20 38 15 40V51C20 49 27 49 32 52Z" fill="#EEE4DA"/>
+  <path d="M32 40C37 38 44 38 49 40V51C44 49 37 49 32 52Z" fill="#EEE4DA"/>
+  <path d="M32 40V52" stroke="#4D0E13" stroke-width="1.4" stroke-linecap="round"/>
+</svg>
