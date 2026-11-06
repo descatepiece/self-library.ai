@@ -15,3 +15,4 @@ if (isExplicitApi || (!isExplicitWeb && hasApiDist && !hasWebDist)) {
   console.log('[Render Start] Launching Self Library Web Static Server...');
   await import('./serve.mjs');
 }
+
