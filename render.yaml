@@ -3,8 +3,8 @@ services:
     name: self-library-api
     env: node
     plan: free
-    buildCommand: npm run build --prefix apps/api
-    startCommand: node dist/index.js
+    buildCommand: npm install --prefix apps/api && npm run build --prefix apps/api
+    startCommand: node apps/api/dist/index.js
     envVars:
       NODE_ENV: production
       MONGODB_URI: ${{ secrets.MONGODB_URI }}
@@ -18,7 +18,6 @@ services:
       R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
       R2_BUCKET: self-library
       STORAGE_PROVIDER: r2
-      # Add other env vars from .env as needed
     autoDeploy: true
 
   - type: static
@@ -30,5 +29,4 @@ services:
     envVars:
       NODE_ENV: production
       VITE_API_URL: https://self-library-api.onrender.com/v1
-      # Add other frontend env vars as needed
     autoDeploy: true
