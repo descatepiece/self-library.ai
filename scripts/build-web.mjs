@@ -12,3 +12,4 @@ if (fs.existsSync(srcDist)) {
   fs.cpSync(srcDist, targetDist, { recursive: true });
   console.log('Successfully published build artifacts to ./dist');
 }
+
