@@ -32,7 +32,7 @@ updated: 2026-10-31
 - [x] Plan 1.2: Set web logo (logobur.svg) across all routes
 - [x] Plan 1.3: Close auth loopholes (signIn/signUp validation, DPDP consent)
 - [x] Plan 1.4: Add file upload validation + duplicate detection
-- [ ] Plan 1.5: Verify build, tests, and all routes
+- [x] Plan 1.5: Verify build, tests, and all routes
 
 ---
 

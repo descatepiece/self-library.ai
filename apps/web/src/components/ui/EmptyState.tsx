@@ -25,28 +25,31 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
 }) => {
   return (
     <div
+      role="status"
       className={cn(
-        'flex flex-col items-center justify-center text-center p-8 sm:p-12 rounded-xl border border-dashed border-app-border bg-app-surface/60',
+        'flex flex-col items-center justify-center text-center p-8 sm:p-12 rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-1 select-none',
         className
       )}
     >
-      <div className="w-10 h-10 rounded-lg bg-app-surface-muted text-app-ink-secondary flex items-center justify-center mb-3">
-        {icon}
+      <div className="w-14 h-14 rounded-2xl bg-[var(--surface-2)] text-[var(--text-soft)] flex items-center justify-center mb-4 shadow-1">
+        <div className="w-7 h-7 flex items-center justify-center text-[var(--primary)]">
+          {icon}
+        </div>
       </div>
-      <h3 className="text-sm font-semibold text-app-ink tracking-tight mb-1">{title}</h3>
-      <p className="text-xs text-app-ink-secondary max-w-sm mb-5 leading-relaxed">
+      <h3 className="text-base font-semibold text-[var(--text)] tracking-tight mb-1.5">{title}</h3>
+      <p className="text-xs sm:text-sm text-[var(--text-soft)] max-w-sm mb-6 leading-relaxed">
         {description}
       </p>
 
       {(actionLabel || secondaryActionLabel) && (
-        <div className="flex flex-wrap items-center justify-center gap-2">
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
           {actionLabel && onAction && (
-            <Button variant="primary" size="sm" onClick={onAction}>
+            <Button variant="cta" size="sm" onClick={onAction}>
               {actionLabel}
             </Button>
           )}
           {secondaryActionLabel && onSecondaryAction && (
-            <Button variant="secondary" size="sm" onClick={onSecondaryAction}>
+            <Button variant="outline" size="sm" onClick={onSecondaryAction}>
               {secondaryActionLabel}
             </Button>
           )}
@@ -55,4 +58,3 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
     </div>
   );
 };
-

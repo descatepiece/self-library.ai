@@ -1,29 +1,55 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'wouter';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
-import { Check, ShieldCheck, HelpCircle } from 'lucide-react';
+import { Check, ShieldCheck, Zap, Sparkles, HelpCircle, ArrowRight, Wallet } from 'lucide-react';
 
 export const PricingPage: React.FC = () => {
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
+
   return (
-    <div className="space-y-16 max-w-4xl mx-auto">
+    <div className="space-y-16 max-w-5xl mx-auto px-4 sm:px-6">
       <div className="text-center space-y-3">
-        <Badge variant="accent">Honest &amp; Affordable Pricing</Badge>
-        <h1 className="text-2xl sm:text-4xl font-semibold text-app-ink tracking-tight">
-          Simple plans built for students
+        <Badge variant="accent">Honest &amp; India-First Pricing</Badge>
+        <h1 className="text-2xl sm:text-4xl font-semibold text-app-ink tracking-tight font-fraunces">
+          Simple, Transparent Plans Built for Students
         </h1>
-        <p className="text-xs sm:text-sm text-app-ink-secondary max-w-lg mx-auto leading-relaxed">
-          Start studying completely free. Upgrade only when preparing for intensive entrance exams with massive notes collections.
+        <p className="text-xs sm:text-sm text-app-ink-secondary max-w-xl mx-auto leading-relaxed">
+          Start studying completely free. Upgrade anytime to unlock massive textbook storage, unlimited mock tests, and high-reasoning AI.
         </p>
+
+        {/* Monthly vs Yearly Billing Switcher */}
+        <div className="pt-2 flex items-center justify-center gap-3 text-xs">
+          <span className={billingCycle === 'monthly' ? 'font-semibold text-app-ink' : 'text-app-ink-secondary'}>
+            Monthly
+          </span>
+          <button
+            onClick={() => setBillingCycle(billingCycle === 'monthly' ? 'yearly' : 'monthly')}
+            className="w-12 h-6 rounded-full bg-[var(--surface-3)] p-1 border border-app-border relative transition-colors cursor-pointer"
+            aria-label="Toggle Monthly / Yearly billing"
+          >
+            <div
+              className={`w-4 h-4 rounded-full bg-[var(--primary)] transition-transform duration-200 ${
+                billingCycle === 'yearly' ? 'translate-x-6' : 'translate-x-0'
+              }`}
+            />
+          </button>
+          <span className={billingCycle === 'yearly' ? 'font-semibold text-app-ink flex items-center gap-1.5' : 'text-app-ink-secondary'}>
+            <span>Yearly</span>
+            <span className="px-1.5 py-0.5 rounded text-[10px] bg-emerald-500/15 text-emerald-500 font-mono font-semibold">
+              Save 40%
+            </span>
+          </span>
+        </div>
       </div>
 
-      {/* Pricing Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Free Plan */}
-        <div className="p-6 sm:p-8 rounded-xl bg-app-surface border border-app-border shadow-subtle flex flex-col justify-between space-y-6">
+      {/* 3 Pricing Cards Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+        {/* Tier 1: Free Starter */}
+        <div className="p-6 sm:p-7 rounded-2xl bg-app-surface border border-app-border shadow-subtle flex flex-col justify-between space-y-6">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-semibold text-app-ink">Free Student</h3>
+              <h3 className="text-base font-semibold text-app-ink font-fraunces">Free Student</h3>
               <Badge variant="neutral">Starter</Badge>
             </div>
 
@@ -32,34 +58,34 @@ export const PricingPage: React.FC = () => {
               <span className="text-xs text-app-ink-secondary font-mono">/ forever</span>
             </div>
 
-            <p className="text-xs text-app-ink-secondary leading-relaxed">
-              Designed for individual semester revision from slides and handouts.
+            <p className="text-xs text-app-ink-secondary leading-relaxed min-h-[32px]">
+              Perfect for revision from professor slides, lecture handouts, and syllabus outlines.
             </p>
 
-            <ul className="space-y-2.5 text-xs text-app-ink pt-2 border-t border-app-border">
+            <ul className="space-y-2.5 text-xs text-app-ink pt-3 border-t border-app-border">
               <li className="flex items-center gap-2">
                 <Check className="w-3.5 h-3.5 text-study-success shrink-0" />
-                <span>3 Study Libraries</span>
+                <span><strong>3</strong> Study Libraries</span>
               </li>
               <li className="flex items-center gap-2">
                 <Check className="w-3.5 h-3.5 text-study-success shrink-0" />
-                <span>100 MB Private Storage</span>
+                <span><strong>100 MB</strong> Private Storage</span>
               </li>
               <li className="flex items-center gap-2">
                 <Check className="w-3.5 h-3.5 text-study-success shrink-0" />
-                <span>30 Grounded Questions / day</span>
+                <span><strong>30</strong> Grounded Questions / day</span>
               </li>
               <li className="flex items-center gap-2">
                 <Check className="w-3.5 h-3.5 text-study-success shrink-0" />
-                <span>5 Auto-Scored Mock Tests / month</span>
+                <span><strong>5</strong> Auto-Scored Tests / month</span>
               </li>
               <li className="flex items-center gap-2">
                 <Check className="w-3.5 h-3.5 text-study-success shrink-0" />
-                <span>50 OCR Pages / month</span>
+                <span><strong>50</strong> OCR Pages / month</span>
               </li>
               <li className="flex items-center gap-2">
                 <Check className="w-3.5 h-3.5 text-study-success shrink-0" />
-                <span>PDF Export (with subtle study watermark)</span>
+                <span>Gemini 1.5 Flash Free Tier</span>
               </li>
             </ul>
           </div>
@@ -71,56 +97,146 @@ export const PricingPage: React.FC = () => {
           </Link>
         </div>
 
-        {/* Pro Plan */}
-        <div className="p-6 sm:p-8 rounded-xl bg-app-surface border border-accent shadow-card flex flex-col justify-between space-y-6 relative overflow-hidden">
+        {/* Tier 2: Compatible Plus (Highlighted) */}
+        <div className="p-6 sm:p-7 rounded-2xl bg-app-surface border-2 border-[var(--primary)] shadow-card flex flex-col justify-between space-y-6 relative">
+          <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-fg)] text-[10px] font-semibold tracking-wide uppercase font-mono shadow-sm flex items-center gap-1">
+            <Sparkles className="w-3 h-3" /> Most Popular
+          </div>
+
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-semibold text-app-ink">Pro Aspirant</h3>
-              <Badge variant="accent">All-Access</Badge>
+              <h3 className="text-base font-semibold text-app-ink font-fraunces">Compatible Plus</h3>
+              <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-blue-500/15 text-blue-500 font-semibold border border-blue-500/20">
+                Semester Pass
+              </span>
             </div>
 
             <div className="flex items-baseline gap-1">
-              <span className="text-3xl font-bold font-mono text-app-ink">₹149</span>
-              <span className="text-xs text-app-ink-secondary font-mono">/ month</span>
+              <span className="text-3xl font-bold font-mono text-app-ink">
+                ₹{billingCycle === 'monthly' ? '149' : '83'}
+              </span>
+              <span className="text-xs text-app-ink-secondary font-mono">
+                / month {billingCycle === 'yearly' && '(₹999 billed yearly)'}
+              </span>
             </div>
 
-            <p className="text-xs text-app-ink-secondary leading-relaxed">
-              Unrestricted access for UPSC, GATE, and competitive exam preparation.
+            <p className="text-xs text-app-ink-secondary leading-relaxed min-h-[32px]">
+              Balanced for college students storing full-semester notes, textbooks, and past papers.
             </p>
 
-            <ul className="space-y-2.5 text-xs text-app-ink pt-2 border-t border-app-border">
+            <ul className="space-y-2.5 text-xs text-app-ink pt-3 border-t border-app-border">
               <li className="flex items-center gap-2 font-medium">
-                <Check className="w-3.5 h-3.5 text-accent shrink-0" />
-                <span>Unlimited Study Libraries</span>
+                <Check className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />
+                <span><strong>15</strong> Study Libraries</span>
               </li>
               <li className="flex items-center gap-2 font-medium">
-                <Check className="w-3.5 h-3.5 text-accent shrink-0" />
-                <span>5 GB High-Speed Vector Storage</span>
+                <Check className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />
+                <span><strong>2 GB</strong> Storage (~50 Textbooks)</span>
               </li>
               <li className="flex items-center gap-2 font-medium">
-                <Check className="w-3.5 h-3.5 text-accent shrink-0" />
-                <span>500 Questions / day (p95 &lt; 2s TTFT)</span>
+                <Check className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />
+                <span><strong>150</strong> Grounded Questions / day</span>
               </li>
               <li className="flex items-center gap-2 font-medium">
-                <Check className="w-3.5 h-3.5 text-accent shrink-0" />
-                <span>Unlimited Mock Tests with Weak-Topic Tracking</span>
+                <Check className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />
+                <span><strong>30</strong> Mock Tests / month</span>
               </li>
               <li className="flex items-center gap-2 font-medium">
-                <Check className="w-3.5 h-3.5 text-accent shrink-0" />
-                <span>1,000 OCR Pages / month</span>
+                <Check className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />
+                <span><strong>300</strong> OCR Pages for Handwritten Notes</span>
               </li>
               <li className="flex items-center gap-2 font-medium">
-                <Check className="w-3.5 h-3.5 text-accent shrink-0" />
-                <span>Clean Watermark-Free PDF &amp; DOCX Export</span>
+                <Check className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />
+                <span>Priority Ingestion + Multi-Language</span>
               </li>
             </ul>
           </div>
 
           <Link href="/signup">
             <Button variant="primary" size="md" className="w-full">
-              Upgrade to Pro (₹149/mo)
+              Get Compatible (₹{billingCycle === 'monthly' ? '149/mo' : '999/yr'})
             </Button>
           </Link>
+        </div>
+
+        {/* Tier 3: Max Scholar */}
+        <div className="p-6 sm:p-7 rounded-2xl bg-app-surface border border-purple-500/30 shadow-subtle flex flex-col justify-between space-y-6 relative">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-semibold text-app-ink font-fraunces">Max Scholar</h3>
+              <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-purple-500/15 text-purple-400 font-semibold border border-purple-500/25">
+                UPSC / GATE Pass
+              </span>
+            </div>
+
+            <div className="flex items-baseline gap-1">
+              <span className="text-3xl font-bold font-mono text-app-ink">
+                ₹{billingCycle === 'monthly' ? '349' : '208'}
+              </span>
+              <span className="text-xs text-app-ink-secondary font-mono">
+                / month {billingCycle === 'yearly' && '(₹2,499 billed yearly)'}
+              </span>
+            </div>
+
+            <p className="text-xs text-app-ink-secondary leading-relaxed min-h-[32px]">
+              For intensive multi-year exam preparation: UPSC, GATE, JEE, NEET, CA, and Medical.
+            </p>
+
+            <ul className="space-y-2.5 text-xs text-app-ink pt-3 border-t border-app-border">
+              <li className="flex items-center gap-2 font-medium">
+                <Check className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                <span><strong>50</strong> Study Libraries (Full Syllabus)</span>
+              </li>
+              <li className="flex items-center gap-2 font-medium">
+                <Check className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                <span><strong>10 GB</strong> High-Speed Vector Storage</span>
+              </li>
+              <li className="flex items-center gap-2 font-medium">
+                <Check className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                <span><strong>500</strong> Grounded Questions / day</span>
+              </li>
+              <li className="flex items-center gap-2 font-medium">
+                <Check className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                <span><strong>100</strong> Mock Tests &amp; Rubric Scoring</span>
+              </li>
+              <li className="flex items-center gap-2 font-medium">
+                <Check className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                <span><strong>1,000</strong> OCR Pages / month</span>
+              </li>
+              <li className="flex items-center gap-2 font-medium">
+                <Check className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                <span>High-Reasoning AI + Clean PDF Export</span>
+              </li>
+            </ul>
+          </div>
+
+          <Link href="/signup">
+            <Button variant="secondary" size="md" className="w-full hover:border-purple-400">
+              Upgrade to Max (₹{billingCycle === 'monthly' ? '349/mo' : '2,499/yr'})
+            </Button>
+          </Link>
+        </div>
+      </div>
+
+      {/* Direct Settlement to Your Account Explainer */}
+      <div className="p-6 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-1 grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text)] font-fraunces">
+            <Wallet className="w-4 h-4 text-emerald-500" />
+            <span>Direct Merchant Settlement to Your Bank Account</span>
+          </div>
+          <p className="text-xs text-[var(--text-soft)] leading-relaxed">
+            All student subscription payments via UPI (Google Pay, PhonePe, Paytm), NetBanking, and RuPay/Visa cards
+            settle directly into your connected Razorpay/Stripe bank account within 24-48 hours.
+          </p>
+        </div>
+
+        <div className="p-4 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-xs space-y-1.5 font-mono">
+          <div className="text-[var(--text-soft)] text-[11px]">Gross Margin on 100 Compatible Subscribers:</div>
+          <div className="text-emerald-500 font-bold text-base">₹14,900 / month Revenue</div>
+          <div className="text-[var(--text-soft)] text-[10px]">
+            Server &amp; Storage Cost: ~₹1,000 | <strong>Net Profit: ~₹13,900 / mo</strong> to upgrade models &amp; storage!
+          </div>
         </div>
       </div>
 
@@ -131,10 +247,9 @@ export const PricingPage: React.FC = () => {
           <span>Student Privacy Promise</span>
         </div>
         <p className="max-w-md mx-auto">
-          Both plans come with the exact same privacy guarantee: your uploaded files are never used to train AI models and can be permanently erased in 1 click.
+          All tiers are protected by strict tenant isolation. Your uploaded documents are never used to train public AI models.
         </p>
       </div>
     </div>
   );
 };
-

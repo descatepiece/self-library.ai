@@ -1,116 +1,20 @@
+@import './styles/tokens.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  /* =========================================================================
-     A. PUBLIC LANDING PAGE PALETTE (Watermelon UI: Deep Obsidian, Emerald, Ruby)
-     ========================================================================= */
-  :root {
-    --app-bg: #090A0B;
-    --app-bg-forest: #050B08;
-    --app-surface: #121417;
-    --app-surface-subtle: #191D22;
-    --app-surface-muted: #22272E;
-    --app-border: rgba(255, 255, 255, 0.08);
-    --app-border-strong: rgba(225, 29, 72, 0.4);
-    --app-ink: #F8FAFC;
-    --app-ink-secondary: #94A3B8;
-    --app-ink-tertiary: #64748B;
-    --app-ink-muted: #475569;
-    --app-primary-btn-ink: #FFFFFF;
-    --accent: #E11D48;
-    --accent-hover: #BE123C;
-    --accent-light: rgba(225, 29, 72, 0.15);
-    --accent-border: rgba(225, 29, 72, 0.35);
-    --accent-dark: #881337;
-  }
-
-  /* =========================================================================
-     B. LOGGED-IN APPLICATION PALETTE — BLACK MODE (DEFAULT)
-     True Pure Black, Crisp Slate/White text, Emerald & Ruby watermelon accents.
-     No Blue / No Navy Blue!
-     ========================================================================= */
-  .app-theme-black,
-  [data-app-theme="black"] {
-    --app-bg: #000000;
-    --app-surface: #0B0B0C;
-    --app-surface-subtle: #141416;
-    --app-surface-muted: #1F1F23;
-    --app-border: rgba(255, 255, 255, 0.10);
-    --app-border-strong: rgba(16, 185, 129, 0.40);
-    --app-ink: #FFFFFF;
-    --app-ink-secondary: #D1D5DB;
-    --app-ink-tertiary: #9CA3AF;
-    --app-ink-muted: #6B7280;
-    --app-primary-btn-ink: #000000;
-    --accent: #10B981;
-    --accent-hover: #059669;
-    --accent-light: rgba(16, 185, 129, 0.14);
-    --accent-border: rgba(16, 185, 129, 0.32);
-    --accent-dark: #047857;
-    --mocha-base: #18181B;
-    --burnt-amber: #10B981;
-  }
-
-  /* =========================================================================
-     C. LOGGED-IN APPLICATION PALETTE — NORMAL / BRIGHT MODE
-     Crisp Light Studio Surface, Emerald & Ruby watermelon accents, high humanized contrast.
-     ========================================================================= */
-  .app-theme-normal,
-  [data-app-theme="normal"] {
-    --app-bg: #FAFAF9;
-    --app-surface: #FFFFFF;
-    --app-surface-subtle: #F5F5F4;
-    --app-surface-muted: #E7E5E4;
-    --app-border: rgba(0, 0, 0, 0.10);
-    --app-border-strong: rgba(16, 185, 129, 0.45);
-    --app-ink: #0F172A;
-    --app-ink-secondary: #334155;
-    --app-ink-tertiary: #64748B;
-    --app-ink-muted: #94A3B8;
-    --app-primary-btn-ink: #FFFFFF;
-    --accent: #059669;
-    --accent-hover: #047857;
-    --accent-light: rgba(16, 185, 129, 0.12);
-    --accent-border: rgba(16, 185, 129, 0.30);
-    --accent-dark: #065F46;
-    --mocha-base: #F5F5F4;
-    --burnt-amber: #059669;
-  }
-
-  /* Fallback legacy .app-theme */
-  .app-theme,
-  [data-theme="app"] {
-    --app-bg: #000000;
-    --app-surface: #0B0B0C;
-    --app-surface-subtle: #141416;
-    --app-surface-muted: #1F1F23;
-    --app-border: rgba(255, 255, 255, 0.10);
-    --app-border-strong: rgba(16, 185, 129, 0.40);
-    --app-ink: #FFFFFF;
-    --app-ink-secondary: #D1D5DB;
-    --app-ink-tertiary: #9CA3AF;
-    --app-ink-muted: #6B7280;
-    --app-primary-btn-ink: #000000;
-    --accent: #10B981;
-    --accent-hover: #059669;
-    --accent-light: rgba(16, 185, 129, 0.14);
-    --accent-border: rgba(16, 185, 129, 0.32);
-    --accent-dark: #047857;
-    --mocha-base: #18181B;
-    --burnt-amber: #10B981;
-  }
-
   * {
-    border-color: var(--app-border);
+    border-color: var(--border);
+  }
+
+  html {
+    scroll-behavior: smooth;
   }
 
   body {
-    background-color: #171717;
-    background-image: radial-gradient(circle at 50% 0%, #06110C 0%, #171717 65%, #0E0E0E 100%);
-    background-attachment: fixed;
-    color: #F5F5F5;
+    background-color: var(--bg);
+    color: var(--text);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -118,115 +22,81 @@
     min-height: 100vh;
   }
 
-  /* Clear, accessible focus rings */
+  /* Clear, accessible focus rings (DESIGN.md #2 #6) */
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
+  }
+
+  /* Indic line-height guarantee to prevent matra clipping (DESIGN.md #4) */
+  :lang(hi),
+  :lang(mr),
+  :lang(kn),
+  .font-devanagari,
+  .font-kannada {
+    line-height: 1.75 !important;
   }
 }
 
-/* Public Scrollbars */
+/* Two-tone Wordmark as defined in DESIGN.md #3 */
+.wordmark {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-weight: 700;
+  font-size: 1.125rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+}
+
+.wordmark b {
+  font-weight: 700;
+  color: var(--primary);
+  margin-left: 0.25rem;
+}
+
+/* Smooth theme transition (DESIGN.md #7) */
+body, aside, header, main, div, button, input, select, textarea, a {
+  transition-property: background-color, border-color, color, fill, stroke;
+  transition-duration: 150ms;
+  transition-timing-function: ease-in-out;
+}
+
+/* Clean accessible scrollbars using tokens (DESIGN.md #2) */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
+
 ::-webkit-scrollbar-track {
-  background: rgba(23, 23, 23, 0.8);
+  background: var(--bg);
 }
+
 ::-webkit-scrollbar-thumb {
-  background: rgba(163, 28, 27, 0.35);
+  background: var(--border-strong);
   border-radius: 9999px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(163, 28, 27, 0.6);
+  background: var(--text-faint);
 }
 
-/* Logged-In App Scrollbars */
-.app-theme-black ::-webkit-scrollbar-track,
-[data-app-theme="black"] ::-webkit-scrollbar-track,
-.app-theme ::-webkit-scrollbar-track,
-[data-theme="app"] ::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.95);
-}
-.app-theme-black ::-webkit-scrollbar-thumb,
-[data-app-theme="black"] ::-webkit-scrollbar-thumb,
-.app-theme ::-webkit-scrollbar-thumb,
-[data-theme="app"] ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 9999px;
-}
-.app-theme-black ::-webkit-scrollbar-thumb:hover,
-[data-app-theme="black"] ::-webkit-scrollbar-thumb:hover,
-.app-theme ::-webkit-scrollbar-thumb:hover,
-[data-theme="app"] ::-webkit-scrollbar-thumb:hover {
-  background: rgba(16, 185, 129, 0.5);
+/* Card utilities */
+.card-surface {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
 }
 
-.app-theme-normal ::-webkit-scrollbar-track,
-[data-app-theme="normal"] ::-webkit-scrollbar-track {
-  background: rgba(245, 245, 244, 0.9);
+.card-hover {
+  transition: all 150ms ease-in-out;
 }
-.app-theme-normal ::-webkit-scrollbar-thumb,
-[data-app-theme="normal"] ::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.2);
-  border-radius: 9999px;
-}
-.app-theme-normal ::-webkit-scrollbar-thumb:hover,
-[data-app-theme="normal"] ::-webkit-scrollbar-thumb:hover {
-  background: rgba(5, 150, 105, 0.6);
+.card-hover:hover {
+  border-color: var(--border-strong);
 }
 
-/* Retro Professional Surfaces & Cards */
-.mocha-card {
-  background: rgba(91, 70, 50, 0.18);
-  border: 1px solid rgba(244, 217, 160, 0.12);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-.mocha-card-elevated {
-  background: rgba(45, 35, 26, 0.85);
-  border: 1px solid rgba(244, 217, 160, 0.18);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-}
-
-.public-glass {
-  background: rgba(30, 30, 30, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-/* Backward-compatibility glass surface utilities */
-.glass-surface {
-  background: var(--app-surface);
-  border: 1px solid var(--app-border);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-.glass-surface-elevated {
-  background: var(--app-surface-subtle);
-  border: 1px solid var(--accent-border);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-}
-
-/* Glow Utilities */
-.amber-glow {
-  box-shadow: 0 0 25px -4px rgba(200, 121, 44, 0.22);
-}
-
-.champagne-glow {
-  box-shadow: 0 0 25px -4px rgba(244, 217, 160, 0.25);
-}
-
-.crimson-glow {
-  box-shadow: 0 0 25px -4px rgba(163, 28, 27, 0.35);
-}
-
-/* Respect reduced-motion preferences */
+/* Respect reduced-motion preferences (DESIGN.md #8) */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

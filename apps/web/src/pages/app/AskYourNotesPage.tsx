@@ -8,6 +8,10 @@ import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { CitationBadge } from '../../components/ui/CitationBadge';
 import { CitationDrawer } from '../../components/ui/CitationDrawer';
+import { NotInNotesCard } from '../../components/states/NotInNotesCard';
+import { useOnlineStatus } from '../../hooks/useOnlineStatus';
+import { useSlowNetwork } from '../../hooks/useSlowNetwork';
+import { useSessionGuard } from '../../hooks/useSessionGuard';
 import {
   Send,
   Sparkles,
@@ -22,6 +26,8 @@ import {
   Info,
   Layers,
   ChevronDown,
+  Square,
+  Clock,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
@@ -29,18 +35,28 @@ export const AskYourNotesPage: React.FC = () => {
   const { user, answerStyle: defaultStyle } = useAuth();
   const { libraries, activeLibrary, documents, setActiveLibraryId, setPreviewDoc } = useLibrary();
   const { showToast } = useToast();
+  const { isOnline } = useOnlineStatus();
+  const { stage: slowStage, startTracking: startSlowTracking } = useSlowNetwork();
+  const { saveDraft, getDraft, clearDraft } = useSessionGuard();
 
   const [mode, setMode] = useState<'strict' | 'extended'>('strict');
   const [answerStyle, setAnswerStyle] = useState<AnswerStyle>(defaultStyle || 'short');
   const [language, setLanguage] = useState<LanguageCode>(user?.preferredLanguage || 'hinglish');
   const [selectedFileScope, setSelectedFileScope] = useState<string>('all');
 
-  const [inputQuery, setInputQuery] = useState('');
+  const [inputQuery, setInputQuery] = useState(() => getDraft<string>('ask_query') || '');
   const [isStreaming, setIsStreaming] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [activeCitation, setActiveCitation] = useState<Citation | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const stopTrackingRef = useRef<(() => void) | null>(null);
+
+  // Sync draft to sessionStorage on every input change
+  const handleInputChange = (val: string) => {
+    setInputQuery(val);
+    saveDraft('ask_query', val);
+  };
 
   // Available ready documents in current library scope
   const readyDocs = documents.filter(
@@ -95,7 +111,11 @@ export const AskYourNotesPage: React.FC = () => {
 
     setMessages((prev) => [...prev, userMessage]);
     setInputQuery('');
+    clearDraft('ask_query');
     setIsStreaming(true);
+
+    if (stopTrackingRef.current) stopTrackingRef.current();
+    stopTrackingRef.current = startSlowTracking();
 
     const queryLower = query.toLowerCase();
 
@@ -258,6 +278,7 @@ export const AskYourNotesPage: React.FC = () => {
 
       setMessages((prev) => [...prev, botResponse]);
       setIsStreaming(false);
+      if (stopTrackingRef.current) stopTrackingRef.current();
     }, 700);
   };
 
@@ -405,6 +426,21 @@ export const AskYourNotesPage: React.FC = () => {
               {/* Message text with whitespace and formatting */}
               <div className="whitespace-pre-line font-sans">{msg.content}</div>
 
+              {msg.isRefusal && (
+                <NotInNotesCard
+                  searchedFiles={[activeLibrary?.name || 'Current Library Scope']}
+                  onSwitchScope={() => showToast('Switched to broader library scope', 'info')}
+                  onExtendedMode={() => {
+                    setMode('extended');
+                    showToast('Extended mode activated for this question', 'info');
+                  }}
+                  onRephrase={() => {
+                    const lastUserMsg = messages.filter((m) => m.role === 'user').slice(-1)[0];
+                    if (lastUserMsg) setInputQuery(lastUserMsg.content);
+                  }}
+                />
+              )}
+
               {/* Citations Badges */}
               {msg.citations && msg.citations.length > 0 && (
                 <div className="mt-3 pt-2.5 border-t border-[var(--border)] flex flex-wrap items-center gap-1.5">
@@ -503,10 +539,12 @@ export const AskYourNotesPage: React.FC = () => {
           <input
             type="text"
             value={inputQuery}
-            onChange={(e) => setInputQuery(e.target.value)}
+            onChange={(e) => handleInputChange(e.target.value)}
             disabled={isStreaming}
             placeholder={
-              language === 'hinglish'
+              !isOnline
+                ? 'Offline mode: Tumhara draft safe hai. Network aane par sawal bhej sakte ho...'
+                : language === 'hinglish'
                 ? 'Apne notes se koi bhi sawal pucho (e.g. formula, definition, topic summary)...'
                 : language === 'hi'
                 ? 'अपने नोट्स से कोई भी प्रश्न पूछें...'
@@ -514,18 +552,41 @@ export const AskYourNotesPage: React.FC = () => {
                 ? 'तुमच्या नोट्समधून कोणताही प्रश्न विचारा...'
                 : 'Ask any question strictly from your notes...'
             }
-            className="flex-1 px-3.5 py-2 text-xs sm:text-sm rounded-lg bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)] placeholder:text-[var(--text-soft)] focus:outline-none focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)]"
+            className="flex-1 px-3.5 py-2 text-xs sm:text-sm rounded-lg bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)] placeholder:text-[var(--text-soft)] focus:outline-none focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] disabled:opacity-60"
           />
-          <Button
-            type="submit"
-            variant="cta"
-            size="md"
-            disabled={!inputQuery.trim() || isStreaming}
-            icon={<Send className="w-3.5 h-3.5" />}
-          >
-            Ask
-          </Button>
+          {isStreaming ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="md"
+              onClick={() => {
+                setIsStreaming(false);
+                if (stopTrackingRef.current) stopTrackingRef.current();
+              }}
+              icon={<Square className="w-3.5 h-3.5 text-[var(--danger)]" />}
+            >
+              Stop
+            </Button>
+          ) : (
+            <Button
+              type="submit"
+              variant="cta"
+              size="md"
+              disabled={!inputQuery.trim() || !isOnline}
+              title={!isOnline ? 'Internet aane par chalega' : undefined}
+              icon={<Send className="w-3.5 h-3.5" />}
+            >
+              Ask
+            </Button>
+          )}
         </form>
+
+        {slowStage === 'slow_hint' && isStreaming && (
+          <div className="flex items-center gap-1.5 text-xs text-[var(--warning)] mt-2 pt-2 border-t border-[var(--border)] font-medium">
+            <Clock className="w-3.5 h-3.5 animate-spin" />
+            <span>Network slow lag raha hai, thoda time lagega...</span>
+          </div>
+        )}
 
         <div className="flex items-center justify-between mt-2 pt-2 border-t border-[var(--border)] text-[11px] text-[var(--text-soft)]">
           <span>Answers are strictly grounded in your selected library. Tap citations for proof.</span>

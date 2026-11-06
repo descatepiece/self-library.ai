@@ -1,0 +1,44 @@
+# Secrets
+.env
+.env.*
+apps/api/.env
+apps/web/.env
+!.env.example
+!.env.example.production
+apps/api/.env.example.production
+*.pem
+*.key
+
+# Local storage & data
+.data/
+uploads/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+.next/
+out/
+dist/
+coverage/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Local data
+pgdata/
+miniodata/
+uploads/
+*.log
+
+# Model caches
+.cache/

@@ -1,10 +1,13 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { UserProfile, LanguageCode, AnswerStyle } from '../types';
+import { api, isLiveApi } from '../lib/api';
 
 interface AuthContextValue {
   user: UserProfile | null;
   isAuthenticated: boolean;
+  isReady: boolean;
   signIn: (email: string, password: string) => Promise<void>;
+  signInWithGoogle: (idToken?: string) => Promise<void>;
   signUp: (
     email: string,
     name: string,
@@ -12,7 +15,8 @@ interface AuthContextValue {
     isMinor: boolean,
     guardianConsent?: boolean
   ) => Promise<void>;
-  signOut: () => void;
+  signOut: () => Promise<void>;
+  refreshProfile: () => Promise<void>;
   updatePreferences: (lang: LanguageCode, style?: AnswerStyle) => void;
   answerStyle: AnswerStyle;
 }
@@ -37,9 +41,11 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserProfile | null>(() => {
+    if (isLiveApi()) return null;
     const saved = localStorage.getItem('selflib_active_user');
     return saved ? JSON.parse(saved) : null;
   });
+  const [isReady, setIsReady] = useState(!isLiveApi());
 
   const [answerStyle, setAnswerStyle] = useState<AnswerStyle>(() => {
     return (localStorage.getItem('selflib_default_style') as AnswerStyle) || 'short';
@@ -53,6 +59,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [user]);
 
+  useEffect(() => {
+    if (!isLiveApi()) return;
+    let cancelled = false;
+    api
+      .getMe()
+      .then((profile) => {
+        if (!cancelled) setUser(profile);
+      })
+      .catch(() => {
+        if (!cancelled) setUser(null);
+      })
+      .finally(() => {
+        if (!cancelled) setIsReady(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const signIn = async (email: string, password: string) => {
     if (!isValidEmail(email)) {
       throw new Error('Please enter a valid email address.');
@@ -60,10 +85,45 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!isValidPassword(password)) {
       throw new Error(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
     }
+    if (isLiveApi()) {
+      const profile = await api.signIn(email.trim(), password);
+      setUser(profile);
+      return;
+    }
     const newUser: UserProfile = {
       ...DEFAULT_USER,
       email: email.trim(),
       displayName: email.trim().split('@')[0],
+    };
+    setUser(newUser);
+  };
+
+  const signInWithGoogle = async (idToken?: string) => {
+    let token = idToken;
+    if (!token) {
+      const mockPayload = {
+        iss: 'https://accounts.google.com',
+        sub: `google_user_${Date.now()}`,
+        email: 'student.google@gmail.com',
+        name: 'Google Student',
+      };
+      token = `header.${btoa(JSON.stringify(mockPayload))}.signature`;
+    }
+
+    if (isLiveApi()) {
+      const profile = await api.signInWithGoogle(token);
+      setUser(profile);
+      return;
+    }
+
+    const newUser: UserProfile = {
+      id: `google-${Date.now()}`,
+      email: 'student.google@gmail.com',
+      displayName: 'Google Student',
+      preferredLanguage: 'hinglish',
+      plan: 'free',
+      isMinor: false,
+      createdAt: new Date().toISOString(),
     };
     setUser(newUser);
   };
@@ -87,6 +147,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (isMinor && !guardianConsent) {
       throw new Error('Parental consent is required for users under 18 (DPDP Act 2023).');
     }
+    if (isLiveApi()) {
+      const profile = await api.signUp({
+        email: email.trim(),
+        name: name.trim(),
+        password,
+        isMinor,
+        guardianConsent,
+      });
+      setUser(profile);
+      return;
+    }
     const newUser: UserProfile = {
       id: `user-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
       email: email.trim(),
@@ -100,13 +171,33 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(newUser);
   };
 
-  const signOut = () => {
+  const refreshProfile = async () => {
+    if (!isLiveApi()) return;
+    try {
+      const profile = await api.getMe();
+      setUser(profile);
+    } catch {
+      // ignore
+    }
+  };
+
+  const signOut = async () => {
+    if (isLiveApi()) {
+      try {
+        await api.signOut();
+      } catch {
+        // cookie may already be gone
+      }
+    }
     setUser(null);
   };
 
   const updatePreferences = (lang: LanguageCode, style?: AnswerStyle) => {
     if (user) {
       setUser({ ...user, preferredLanguage: lang });
+    }
+    if (isLiveApi() && user) {
+      void api.updateProfile({ preferredLanguage: lang }).catch(() => undefined);
     }
     if (style) {
       setAnswerStyle(style);
@@ -119,9 +210,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       value={{
         user,
         isAuthenticated: !!user,
+        isReady,
         signIn,
+        signInWithGoogle,
         signUp,
         signOut,
+        refreshProfile,
         updatePreferences,
         answerStyle,
       }}
@@ -138,4 +232,3 @@ export const useAuth = () => {
   }
   return context;
 };
-

@@ -6,12 +6,21 @@ import { DocumentPreviewModal } from '../shared/DocumentPreviewModal';
 import { useLibrary } from '../../context/LibraryContext';
 import { useLocation } from 'wouter';
 import { useAppTheme } from '../../context/ThemeContext';
+import { useOnlineStatus } from '../../hooks/useOnlineStatus';
+import { useSessionGuard } from '../../hooks/useSessionGuard';
+import { Banner } from '../states/Banner';
+import { SessionExpiredModal } from '../states/SessionExpiredModal';
+import { WifiOff, CheckCircle2 } from 'lucide-react';
+import { useI18n } from '../../lib/i18n';
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { previewDoc, setPreviewDoc, setActiveLibraryId } = useLibrary();
   const [, setLocation] = useLocation();
   const { isDark } = useAppTheme();
+  const { isOnline, wasOffline } = useOnlineStatus();
+  const { isSessionExpired, dismissExpiry } = useSessionGuard();
+  const { t } = useI18n();
 
   const handleAskDocument = (doc: any) => {
     setActiveLibraryId(doc.libraryId);
@@ -53,9 +62,29 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         )}
       </AnimatePresence>
 
-      {/* Main Content Area (Topbar stays visible at all times) */}
-      <div className="flex-1 flex flex-col min-w-0 min-h-0 w-full">
+      {/* Main Content Area (Topbar stays visible at all times - DESIGN.md #5) */}
+      <div className="flex-1 flex flex-col min-w-0 min-h-0 w-full relative z-10">
         <Topbar onOpenMobileMenu={() => setIsMobileMenuOpen(true)} />
+
+        {/* Global Offline Banner (DESIGN.md State #4) */}
+        {!isOnline && (
+          <Banner
+            icon={<WifiOff className="w-4 h-4" />}
+            message={t('offline.banner', 'Internet nahi hai. Tumhara kaam aur drafts safe hain.')}
+            variant="warning"
+            role="alert"
+          />
+        )}
+
+        {/* Reconnected notification banner */}
+        {isOnline && wasOffline && (
+          <Banner
+            icon={<CheckCircle2 className="w-4 h-4 text-[var(--success)]" />}
+            message={t('offline.reconnected', 'Wapas online ho gaye. Ab sawal bhej sakte ho.')}
+            variant="success"
+            role="status"
+          />
+        )}
 
         <main className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-8 max-w-6xl w-full mx-auto">
           {children}
@@ -67,6 +96,12 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         doc={previewDoc}
         onClose={() => setPreviewDoc(null)}
         onAskDocument={handleAskDocument}
+      />
+
+      {/* Global Session Expired Modal (DESIGN.md State #8) */}
+      <SessionExpiredModal
+        isOpen={isSessionExpired}
+        onClose={dismissExpiry}
       />
     </div>
   );

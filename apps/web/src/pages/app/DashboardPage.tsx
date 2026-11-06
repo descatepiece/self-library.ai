@@ -78,23 +78,23 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       {/* Prominent Quick Ask Card */}
-      <div className="p-5 sm:p-6 rounded-xl bg-mocha-800/90 border border-champagne/15 shadow-card hover:border-champagne/30 transition-all space-y-4">
+      <div className="p-5 sm:p-6 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-1 hover:border-[var(--border-strong)] transition-all space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-champagne/15 text-champagne flex items-center justify-center border border-champagne/25">
+            <div className="w-6 h-6 rounded-md bg-[var(--surface-2)] text-[var(--text)] flex items-center justify-center border border-[var(--border)]">
               <Sparkles className="w-3.5 h-3.5" />
             </div>
-            <h2 className="text-sm font-semibold text-app-ink font-serif">Ask Your Notes</h2>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-amber/20 text-amber-300 border border-amber/30">
-              <ShieldCheck className="w-3 h-3 text-amber" />
+            <h2 className="text-sm font-semibold text-[var(--text)] font-serif">Ask Your Notes</h2>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)]">
+              <ShieldCheck className="w-3 h-3 text-[var(--primary)]" />
               Strict Grounding Active
             </span>
           </div>
 
           {activeLibrary && (
-            <div className="text-xs text-app-ink-secondary flex items-center gap-1.5 font-mono">
+            <div className="text-xs text-[var(--text-soft)] flex items-center gap-1.5 font-mono">
               <span>Target:</span>
-              <span className="font-semibold text-champagne">{activeLibrary.name}</span>
+              <span className="font-semibold text-[var(--text)]">{activeLibrary.name}</span>
             </div>
           )}
         </div>
@@ -104,16 +104,16 @@ export const DashboardPage: React.FC = () => {
             type="text"
             value={quickQuestion}
             onChange={(e) => setQuickQuestion(e.target.value)}
-            placeholder="e.g. Hooke’s Law kya hai aur Young’s Modulus formula samjhao..."
-            className="flex-1 px-4 py-2.5 rounded-lg bg-mocha-900/90 text-sm text-app-ink border border-champagne/20 placeholder:text-app-ink-muted focus:outline-none focus:border-champagne focus:ring-1 focus:ring-champagne"
+            placeholder="e.g. What is Hooke’s Law and the formula for Young’s Modulus?..."
+            className="flex-1 px-4 py-2.5 rounded-lg bg-[var(--surface-2)] text-sm text-[var(--text)] border border-[var(--border)] placeholder:text-[var(--text-soft)] focus:outline-none focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)]"
           />
           <Button type="submit" variant="primary" size="md">
             Ask Question
           </Button>
         </form>
 
-        <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-app-ink-secondary">
-          <span className="text-[11px] font-mono text-app-ink-tertiary">Quick Prompts:</span>
+        <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-[var(--text-soft)]">
+          <span className="text-[11px] font-mono text-[var(--text-soft)]">Quick Prompts:</span>
           {[
             'Hooke’s Law formula with citations',
             'Poisson’s ratio for standard metals',
@@ -126,7 +126,7 @@ export const DashboardPage: React.FC = () => {
                 sessionStorage.setItem('selflib_pending_query', prompt);
                 setLocation('/app/ask');
               }}
-              className="text-xs px-2.5 py-1 rounded bg-mocha-900/80 hover:bg-champagne/15 hover:text-champagne border border-champagne/15 transition-colors text-app-ink-secondary cursor-pointer"
+              className="text-xs px-2.5 py-1 rounded bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border border-[var(--border)] transition-colors text-[var(--text)] cursor-pointer"
             >
               {prompt}
             </button>

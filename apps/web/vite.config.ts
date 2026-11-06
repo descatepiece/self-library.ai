@@ -16,5 +16,10 @@ export default defineConfig({
   },
   server: {
     port: 3000,
+    proxy: {
+      '/v1': { target: 'http://localhost:3001', changeOrigin: true },
+      '/healthz': { target: 'http://localhost:3001', changeOrigin: true },
+      '/readyz': { target: 'http://localhost:3001', changeOrigin: true },
+    },
   },
 });

@@ -99,15 +99,15 @@ export const MockTestsPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-xl font-semibold text-app-ink tracking-tight font-serif">
+            <h1 className="text-xl font-semibold text-[var(--text)] tracking-tight font-serif">
               Mock Test Center
             </h1>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-amber/20 text-amber-300 border border-amber/30">
-              <ShieldCheck className="w-3 h-3 text-amber" />
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)]">
+              <ShieldCheck className="w-3 h-3 text-[var(--primary)]" />
               Verifier Pass Active
             </span>
           </div>
-          <p className="text-xs text-app-ink-secondary mt-0.5">
+          <p className="text-xs text-[var(--text-soft)] mt-0.5">
             Test yourself with multiple-choice questions generated solely from your uploaded material.
           </p>
         </div>
@@ -131,16 +131,16 @@ export const MockTestsPage: React.FC = () => {
             exit={{ opacity: 0, height: 0, overflow: 'hidden' }}
             transition={{ duration: 0.28, ease: 'easeInOut' }}
             onSubmit={handleGenerateTest}
-            className="p-6 rounded-xl bg-mocha-800/95 border border-champagne/20 shadow-card space-y-5"
+            className="p-6 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-card space-y-5"
           >
-            <div className="flex items-center justify-between border-b border-champagne/15 pb-3">
+            <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
               <div className="flex items-center gap-2">
-                <FileCheck2 className="w-4 h-4 text-champagne" />
-                <h3 className="text-sm font-semibold text-app-ink font-serif">
+                <FileCheck2 className="w-4 h-4 text-[var(--primary)]" />
+                <h3 className="text-sm font-semibold text-[var(--text)] font-serif">
                   Configure Study Mock Test
                 </h3>
               </div>
-              <span className="text-xs font-mono text-champagne/70">
+              <span className="text-xs font-mono text-[var(--text-soft)]">
                 PRD F5 &bull; Strictly Grounded Questions
               </span>
             </div>
@@ -148,11 +148,11 @@ export const MockTestsPage: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-xs">
               {/* Library Target */}
               <div className="space-y-1.5">
-                <label className="font-medium text-app-ink">Target Library</label>
+                <label className="font-medium text-[var(--text)]">Target Library</label>
                 <select
                   value={selectedLibId}
                   onChange={(e) => setSelectedLibId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-md bg-mocha-900 text-app-ink border border-champagne/20 focus:outline-none focus:border-champagne"
+                  className="w-full px-3 py-2 rounded-md bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)] focus:outline-none focus:border-[var(--primary)]"
                 >
                   {libraries.map((l) => (
                     <option key={l.id} value={l.id}>
@@ -164,23 +164,23 @@ export const MockTestsPage: React.FC = () => {
 
               {/* Test Title */}
               <div className="space-y-1.5">
-                <label className="font-medium text-app-ink">Test Title (optional)</label>
+                <label className="font-medium text-[var(--text)]">Test Title (optional)</label>
                 <input
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. Mid-term Elasticity Review"
-                  className="w-full px-3 py-2 rounded-md bg-mocha-900 text-app-ink border border-champagne/20 focus:outline-none focus:border-champagne"
+                  className="w-full px-3 py-2 rounded-md bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)] focus:outline-none focus:border-[var(--primary)]"
                 />
               </div>
 
               {/* Language */}
               <div className="space-y-1.5">
-                <label className="font-medium text-app-ink">Test Language</label>
+                <label className="font-medium text-[var(--text)]">Test Language</label>
                 <select
                   value={language}
                   onChange={(e) => setLanguage(e.target.value as LanguageCode)}
-                  className="w-full px-3 py-2 rounded-md bg-mocha-900 text-app-ink border border-champagne/20 focus:outline-none focus:border-champagne"
+                  className="w-full px-3 py-2 rounded-md bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)] focus:outline-none focus:border-[var(--primary)]"
                 >
                   <option value="hinglish">Hinglish (Default)</option>
                   <option value="en">English</option>
@@ -192,11 +192,11 @@ export const MockTestsPage: React.FC = () => {
 
               {/* Question Count */}
               <div className="space-y-1.5">
-                <label className="font-medium text-app-ink">Question Count</label>
+                <label className="font-medium text-[var(--text)]">Question Count</label>
                 <select
                   value={questionCount}
                   onChange={(e) => setQuestionCount(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-md bg-mocha-900 text-app-ink border border-champagne/20 focus:outline-none focus:border-champagne"
+                  className="w-full px-3 py-2 rounded-md bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)] focus:outline-none focus:border-[var(--primary)]"
                 >
                   <option value={5}>5 Questions (Quick Check)</option>
                   <option value={10}>10 Questions (Standard Test)</option>
@@ -206,11 +206,11 @@ export const MockTestsPage: React.FC = () => {
 
               {/* Difficulty */}
               <div className="space-y-1.5">
-                <label className="font-medium text-app-ink">Difficulty</label>
+                <label className="font-medium text-[var(--text)]">Difficulty</label>
                 <select
                   value={difficulty}
                   onChange={(e) => setDifficulty(e.target.value as any)}
-                  className="w-full px-3 py-2 rounded-md bg-mocha-900 text-app-ink border border-champagne/20 focus:outline-none focus:border-champagne"
+                  className="w-full px-3 py-2 rounded-md bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)] focus:outline-none focus:border-[var(--primary)]"
                 >
                   <option value="easy">Easy (Definitions &amp; Facts)</option>
                   <option value="medium">Medium (Standard Conceptual)</option>
@@ -220,11 +220,11 @@ export const MockTestsPage: React.FC = () => {
 
               {/* Time Limit */}
               <div className="space-y-1.5">
-                <label className="font-medium text-app-ink">Time Limit</label>
+                <label className="font-medium text-[var(--text)]">Time Limit</label>
                 <select
                   value={timeLimitMinutes}
                   onChange={(e) => setTimeLimitMinutes(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-md bg-mocha-900 text-app-ink border border-champagne/20 focus:outline-none focus:border-champagne"
+                  className="w-full px-3 py-2 rounded-md bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)] focus:outline-none focus:border-[var(--primary)]"
                 >
                   <option value={5}>5 Minutes</option>
                   <option value={10}>10 Minutes</option>
@@ -234,7 +234,7 @@ export const MockTestsPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-champagne/15">
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--border)]">
               <Button
                 type="button"
                 variant="secondary"
@@ -259,11 +259,11 @@ export const MockTestsPage: React.FC = () => {
 
       {/* Available Tests List */}
       <div className="space-y-4">
-        <h3 className="text-sm font-semibold text-app-ink">Available Tests</h3>
+        <h3 className="text-sm font-semibold text-[var(--text)]">Available Tests</h3>
 
         {tests.length === 0 ? (
           <EmptyState
-            icon={<FileCheck2 className="w-5 h-5" />}
+            icon={<FileCheck2 className="w-5 h-5 text-[var(--text-soft)]" />}
             title="No mock tests generated yet"
             description="Generate a practice test to measure your comprehension and identify weak topics before exam day."
             actionLabel="Generate Test"
@@ -277,20 +277,20 @@ export const MockTestsPage: React.FC = () => {
               return (
                 <div
                   key={test.id}
-                  className="p-5 rounded-xl bg-app-surface border border-app-border hover:border-app-border-strong shadow-subtle flex flex-col justify-between"
+                  className="p-5 rounded-xl bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--border-strong)] shadow-subtle flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2 mb-2">
-                      <h4 className="text-sm font-semibold text-app-ink line-clamp-1">
+                      <h4 className="text-sm font-semibold text-[var(--text)] line-clamp-1">
                         {test.title}
                       </h4>
-                      <Badge variant="accent" size="sm">
+                      <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)] capitalize">
                         {test.difficulty}
-                      </Badge>
+                      </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-app-ink-secondary mb-3">
-                      <span className="font-medium text-app-ink">{test.libraryName}</span>
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-soft)] mb-3">
+                      <span className="font-medium text-[var(--text)]">{test.libraryName}</span>
                       <span>&bull;</span>
                       <span>{test.questions.length} Questions</span>
                       {test.timeLimitSeconds ? (
@@ -305,7 +305,7 @@ export const MockTestsPage: React.FC = () => {
                     </div>
 
                     {latestAttempt && (
-                      <div className="p-2.5 rounded-lg bg-study-success-bg/40 border border-study-success-border text-xs text-study-success flex items-center justify-between font-mono mb-3">
+                      <div className="p-2.5 rounded-lg bg-[var(--success-soft)] border border-[var(--success)]/20 text-xs text-[var(--success)] flex items-center justify-between font-mono mb-3">
                         <span>Previous Score:</span>
                         <span className="font-bold">
                           {latestAttempt.score} / {latestAttempt.maxScore} (
@@ -315,8 +315,8 @@ export const MockTestsPage: React.FC = () => {
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between pt-3 border-t border-app-border">
-                    <span className="text-[11px] font-mono text-app-ink-tertiary">
+                  <div className="flex items-center justify-between pt-3 border-t border-[var(--border)]">
+                    <span className="text-[11px] font-mono text-[var(--text-soft)]">
                       Created {new Date(test.createdAt).toLocaleDateString()}
                     </span>
 

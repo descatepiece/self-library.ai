@@ -185,14 +185,14 @@ export const NotesStudioPage: React.FC = () => {
       {/* Generator Configuration Strip */}
       <form
         onSubmit={handleGenerate}
-        className="p-4 rounded-xl bg-mocha-800/90 border border-champagne/15 shadow-card grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs"
+        className="p-4 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-1 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs"
       >
         <div className="space-y-1">
-          <label className="font-medium text-app-ink font-serif">Source Library</label>
+          <label className="font-medium text-[var(--text)] font-serif">Source Library</label>
           <select
             value={targetLibId}
             onChange={(e) => setTargetLibId(e.target.value)}
-            className="w-full px-2.5 py-1.5 rounded-md bg-mocha-900 text-app-ink border border-champagne/20 focus:outline-none focus:border-champagne"
+            className="w-full px-2.5 py-1.5 rounded-md bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)] focus:outline-none focus:border-[var(--primary)]"
           >
             {libraries.map((l) => (
               <option key={l.id} value={l.id}>
@@ -203,11 +203,11 @@ export const NotesStudioPage: React.FC = () => {
         </div>
 
         <div className="space-y-1">
-          <label className="font-medium text-app-ink font-serif">Output Format</label>
+          <label className="font-medium text-[var(--text)] font-serif">Output Format</label>
           <select
             value={kind}
             onChange={(e) => setKind(e.target.value as NotesKind)}
-            className="w-full px-2.5 py-1.5 rounded-md bg-mocha-900 text-app-ink border border-champagne/20 focus:outline-none focus:border-champagne"
+            className="w-full px-2.5 py-1.5 rounded-md bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)] focus:outline-none focus:border-[var(--primary)]"
           >
             <option value="notes">Topic-wise Revision Notes</option>
             <option value="summary">One-Page Summary</option>
@@ -217,11 +217,11 @@ export const NotesStudioPage: React.FC = () => {
         </div>
 
         <div className="space-y-1">
-          <label className="font-medium text-app-ink font-serif">Language</label>
+          <label className="font-medium text-[var(--text)] font-serif">Language</label>
           <select
             value={language}
             onChange={(e) => setLanguage(e.target.value as LanguageCode)}
-            className="w-full px-2.5 py-1.5 rounded-md bg-mocha-900 text-app-ink border border-champagne/20 focus:outline-none focus:border-champagne"
+            className="w-full px-2.5 py-1.5 rounded-md bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)] focus:outline-none focus:border-[var(--primary)]"
           >
             <option value="hinglish">Hinglish</option>
             <option value="en">English</option>
@@ -249,12 +249,12 @@ export const NotesStudioPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Saved Notes Sidebar */}
         <div className="space-y-2">
-          <div className="text-xs font-mono text-app-ink-tertiary uppercase tracking-wider px-1">
+          <div className="text-xs font-mono text-[var(--text-soft)] uppercase tracking-wider px-1">
             Generated Handouts ({notesList.length})
           </div>
 
           {notesList.length === 0 ? (
-            <div className="p-4 rounded-lg border border-dashed border-app-border text-center text-xs text-app-ink-secondary">
+            <div className="p-4 rounded-lg border border-dashed border-[var(--border)] text-center text-xs text-[var(--text-soft)]">
               No revision handouts created yet. Select an output format above.
             </div>
           ) : (
@@ -268,12 +268,12 @@ export const NotesStudioPage: React.FC = () => {
                 className={cn(
                   'w-full p-3 rounded-lg border text-left transition-all text-xs flex flex-col gap-1 cursor-pointer',
                   selectedNote?.id === note.id
-                    ? 'bg-champagne/15 border-champagne text-app-ink shadow-sm'
-                    : 'bg-mocha-800/80 border-champagne/10 hover:bg-mocha-700/40 text-app-ink-secondary'
+                    ? 'bg-[var(--surface-2)] border-[var(--primary)] text-[var(--text)] shadow-1 font-semibold'
+                    : 'bg-[var(--surface)] border-[var(--border)] hover:bg-[var(--surface-2)] text-[var(--text-soft)]'
                 )}
               >
-                <div className="font-medium text-app-ink line-clamp-1 font-serif">{note.title}</div>
-                <div className="flex items-center justify-between text-[10px] text-app-ink-tertiary font-mono">
+                <div className="font-medium text-[var(--text)] line-clamp-1 font-serif">{note.title}</div>
+                <div className="flex items-center justify-between text-[10px] text-[var(--text-soft)] font-mono">
                   <span>{note.kind.replace('_', ' ')}</span>
                   <span>{new Date(note.createdAt).toLocaleDateString()}</span>
                 </div>
@@ -285,11 +285,11 @@ export const NotesStudioPage: React.FC = () => {
         {/* Editor & Preview Pane */}
         <div className="lg:col-span-3">
           {selectedNote ? (
-            <div className="p-6 rounded-xl bg-mocha-800/90 border border-champagne/15 shadow-card space-y-4">
+            <div className="p-6 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-1 space-y-4">
               {/* Studio Toolbar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-champagne/15 pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-semibold text-app-ink line-clamp-1 font-serif">
+                  <h3 className="text-sm font-semibold text-[var(--text)] line-clamp-1 font-serif">
                     {selectedNote.title}
                   </h3>
                   <Badge variant="neutral" size="sm">
@@ -299,12 +299,12 @@ export const NotesStudioPage: React.FC = () => {
 
                 <div className="flex items-center gap-2">
                   {/* Mode toggle */}
-                  <div className="flex items-center p-0.5 rounded-md bg-mocha-900 border border-champagne/15 text-xs">
+                  <div className="flex items-center p-0.5 rounded-md bg-[var(--surface-2)] border border-[var(--border)] text-xs">
                     <button
                       onClick={() => setIsEditorPreview(false)}
                       className={cn(
                         'px-2.5 py-1 rounded transition-colors flex items-center gap-1 cursor-pointer',
-                        !isEditorPreview ? 'bg-mocha-700 text-champagne font-medium shadow-subtle' : 'text-app-ink-secondary'
+                        !isEditorPreview ? 'bg-[var(--surface)] text-[var(--text)] font-medium shadow-1' : 'text-[var(--text-soft)]'
                       )}
                     >
                       <Edit3 className="w-3 h-3" />
@@ -313,8 +313,8 @@ export const NotesStudioPage: React.FC = () => {
                     <button
                       onClick={() => setIsEditorPreview(true)}
                       className={cn(
-                        'px-2.5 py-1 rounded transition-colors flex items-center gap-1',
-                        isEditorPreview ? 'bg-app-surface text-app-ink font-medium shadow-subtle' : 'text-app-ink-secondary'
+                        'px-2.5 py-1 rounded transition-colors flex items-center gap-1 cursor-pointer',
+                        isEditorPreview ? 'bg-[var(--surface)] text-[var(--text)] font-medium shadow-1' : 'text-[var(--text-soft)]'
                       )}
                     >
                       <Eye className="w-3 h-3" />
@@ -346,7 +346,7 @@ export const NotesStudioPage: React.FC = () => {
 
               {/* Editor / Preview Area */}
               {isEditorPreview ? (
-                <div className="min-h-[360px] p-5 rounded-lg bg-mocha-900 border border-champagne/15 prose prose-sm max-w-none text-app-ink leading-relaxed font-sans whitespace-pre-line overflow-y-auto">
+                <div className="min-h-[360px] p-5 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] prose prose-sm max-w-none text-[var(--text)] leading-relaxed font-sans whitespace-pre-line overflow-y-auto">
                   {editableMarkdown}
                 </div>
               ) : (
@@ -354,12 +354,12 @@ export const NotesStudioPage: React.FC = () => {
                   rows={16}
                   value={editableMarkdown}
                   onChange={(e) => setEditableMarkdown(e.target.value)}
-                  className="w-full p-4 rounded-lg bg-mocha-900 text-app-ink border border-champagne/20 font-mono text-xs leading-relaxed focus:outline-none focus:border-champagne focus:ring-1 focus:ring-champagne resize-y"
+                  className="w-full p-4 rounded-lg bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)] font-mono text-xs leading-relaxed focus:outline-none focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] resize-y"
                   placeholder="Markdown content will appear here..."
                 />
               )}
 
-              <div className="flex items-center justify-between text-[11px] text-app-ink-tertiary pt-2 border-t border-app-border">
+              <div className="flex items-center justify-between text-[11px] text-[var(--text-soft)] pt-2 border-t border-[var(--border)]">
                 <span>Direct Indic typography support (Devanagari, Kannada, Latin).</span>
                 <span className="font-mono">
                   {user?.plan === 'pro' ? 'Watermark-free export available' : 'Free tier: includes subtle footer watermark'}

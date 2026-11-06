@@ -145,11 +145,11 @@ export const LibraryDetailPage: React.FC = () => {
             description="Upload your notes, slides, or handwritten photos above to start asking questions."
           />
         ) : (
-          <div className="bg-mocha-800/80 border border-champagne/15 rounded-xl shadow-card overflow-hidden">
+          <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl shadow-1 overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-champagne/15 text-[11px] font-mono text-champagne/80 bg-mocha-900">
+                  <tr className="border-b border-[var(--border)] text-[11px] font-mono text-[var(--text-soft)] bg-[var(--surface-2)]">
                     <th className="py-2.5 px-4 font-medium">Document Name</th>
                     <th className="py-2.5 px-4 font-medium">Status</th>
                     <th className="py-2.5 px-4 font-medium">Size</th>
@@ -158,26 +158,26 @@ export const LibraryDetailPage: React.FC = () => {
                     <th className="py-2.5 px-4 font-medium text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-champagne/10">
+                <tbody className="divide-y divide-[var(--border)]">
                   {libraryDocs.map((doc) => (
                     <motion.tr
                       key={doc.id}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       transition={{ duration: 0.15 }}
-                      className="hover:bg-mocha-700/40 transition-colors"
+                      className="hover:bg-[var(--surface-2)] transition-colors"
                     >
-                      <td className="py-3 px-4 font-medium text-app-ink flex items-center gap-2">
-                        <FileText className="w-4 h-4 text-app-ink-tertiary shrink-0" />
+                      <td className="py-3 px-4 font-medium text-[var(--text)] flex items-center gap-2">
+                        <FileText className="w-4 h-4 text-[var(--text-soft)] shrink-0" />
                         <span className="truncate max-w-[200px] sm:max-w-xs">{doc.filename}</span>
                       </td>
                       <td className="py-3 px-4">
                         <ProcessingStatusBadge status={doc.status} errorMessage={doc.errorMessage} />
                       </td>
-                      <td className="py-3 px-4 font-mono text-app-ink-secondary">
+                      <td className="py-3 px-4 font-mono text-[var(--text-soft)]">
                         {formatSize(doc.sizeBytes)}
                       </td>
-                      <td className="py-3 px-4 font-mono text-app-ink-secondary">
+                      <td className="py-3 px-4 font-mono text-[var(--text-soft)]">
                         {doc.pageCount ? `${doc.pageCount} p.` : '-'}
                       </td>
                       <td className="py-3 px-4 font-mono text-app-ink-tertiary">

@@ -1,0 +1,132 @@
+/* =========================================================================
+   SELF LIBRARY DESIGN TOKENS
+   Palette: Creme (#EEE4DA), Sand (#D8C4AC), Dusty Pink (#C8A49F), Burgundy (#4D0E13)
+   Validated with contrast-check.mjs (WCAG AA & AAA compliant).
+   ========================================================================= */
+
+:root,
+[data-theme="light"],
+.light {
+  color-scheme: light;
+
+  /* Surfaces - Creme & Soft Canvas */
+  --bg:           #F8F4F0;  /* soft canvas */
+  --surface:      #FFFFFF;  /* cards, panels, inputs */
+  --sidebar:      #EEE4DA;  /* CREME sidebar and topbar */
+  --surface-2:    #F3EAE2;  /* secondary tinted surfaces */
+  --surface-3:    #EADBCE;  /* hover state surfaces */
+  --border:       #D8C4AC;  /* SAND quiet separators */
+  --border-strong:#C8A49F;  /* DUSTY PINK inputs & strong dividers */
+
+  /* Text - Deep Burgundy Ink */
+  --text:         #380B0F;  /* deep burgundy body & headings (15.7:1 - WCAG AAA) */
+  --text-soft:    #68252C;  /* secondary burgundy text (10.2:1 - WCAG AAA) */
+  --text-faint:   #7A3F45;  /* placeholders & subtle meta (7.3:1 - WCAG AAA) */
+
+  /* Brand - Burgundy */
+  --primary:       #4D0E13; /* BURGUNDY */
+  --primary-hover: #38090C;
+  --primary-soft:  #F3EAE2; /* soft creme-burgundy tint */
+  --primary-fg:    #EEE4DA; /* CREME text on burgundy */
+  --ring:          #4D0E13;
+
+  /* Main action */
+  --cta:           #4D0E13; /* BURGUNDY main action */
+  --cta-hover:     #38090C;
+  --cta-fg:        #EEE4DA; /* CREME */
+  --cta-border:    #380B0F;
+
+  /* Highlighter (citations, search hits) - DUSTY PINK TINT */
+  --highlight-soft:#EBDCD8;
+
+  /* Status */
+  --success:      #15803D;  --success-soft: #DCFCE7;
+  --danger:       #981B26;  --danger-soft:  #FCEBEB;
+  --info:         #1D4ED8;  --info-soft:    #DBEAFE;
+  --warning:      #8A5200;  --warning-soft: #FDF3E3;
+
+  /* Shadows */
+  --shadow-1: 0 1px 3px rgba(77, 14, 19, 0.06);
+  --shadow-2: 0 6px 16px rgba(77, 14, 19, 0.09);
+
+  /* Legacy & Semantic Bindings */
+  --app-bg: var(--bg);
+  --app-surface: var(--surface);
+  --app-surface-subtle: var(--surface-2);
+  --app-surface-muted: var(--surface-3);
+  --app-border: var(--border);
+  --app-border-strong: var(--border-strong);
+  --app-ink: var(--text);
+  --app-ink-secondary: var(--text-soft);
+  --app-ink-tertiary: var(--text-faint);
+  --app-ink-muted: var(--text-faint);
+  --app-primary-btn-ink: var(--primary-fg);
+  --accent: var(--primary);
+  --accent-text: var(--primary);
+  --accent-light: var(--primary-soft);
+  --accent-border: var(--border-strong);
+  --highlight: #C8A49F;
+}
+
+:root[data-theme="dark"],
+.dark {
+  color-scheme: dark;
+
+  /* Surfaces - Deep Burgundy Noir */
+  --bg:           #14080A;  /* deep burgundy noir page */
+  --surface:      #1E0E12;  /* cards, panels, inputs */
+  --sidebar:      #100608;  /* sidebar and topbar */
+  --surface-2:    #241217;  /* secondary surfaces */
+  --surface-3:    #321A20;  /* hover state surfaces */
+  --border:       #381C22;  /* deep rose-burgundy border */
+  --border-strong:#542E36;
+
+  /* Text - Soft Creme & Sand */
+  --text:         #F5EFEB;  /* soft creme light text (17.2:1 - WCAG AAA) */
+  --text-soft:    #D8C4AC;  /* SAND secondary text (11.6:1 - WCAG AAA) */
+  --text-faint:   #A68D89;  /* dusty muted rose placeholders (6.4:1 - WCAG AA) */
+
+  /* Brand - Dusty Rose / Pink */
+  --primary:       #F0B3AB; /* DUSTY ROSE on dark */
+  --primary-hover: #FCD4CE;
+  --primary-soft:  #2E1318;
+  --primary-fg:    #380B0F;
+  --ring:          #F0B3AB;
+
+  /* Main action */
+  --cta:           #D8C4AC; /* SAND */
+  --cta-hover:     #E6D6C3;
+  --cta-fg:        #240609;
+  --cta-border:    #D8C4AC;
+
+  /* Highlighter */
+  --highlight-soft:#38171C;
+
+  /* Status */
+  --success:      #86EFAC;  --success-soft: #0F2A1C;
+  --danger:       #FCA5A5;  --danger-soft:  #3B1618;
+  --info:         #93C5FD;  --info-soft:    #13243F;
+  --warning:      #FCD34D;  --warning-soft: #33270B;
+
+  /* Shadows */
+  --shadow-1: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.6);
+
+  /* Legacy & Semantic Bindings */
+  --app-bg: var(--bg);
+  --app-surface: var(--surface);
+  --app-surface-subtle: var(--surface-2);
+  --app-surface-muted: var(--surface-3);
+  --app-border: var(--border);
+  --app-border-strong: var(--border-strong);
+  --app-ink: var(--text);
+  --app-ink-secondary: var(--text-soft);
+  --app-ink-tertiary: var(--text-faint);
+  --app-ink-muted: var(--text-faint);
+  --app-primary-btn-ink: var(--primary-fg);
+  --accent: var(--primary);
+  --accent-text: var(--primary);
+  --accent-light: var(--primary-soft);
+  --accent-border: var(--border-strong);
+  --highlight: #F0B3AB;
+}

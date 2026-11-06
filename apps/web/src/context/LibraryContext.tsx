@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { Library, StudyDocument, DocumentStatus } from '../types';
-import { api } from '../lib/api';
+import { Library, StudyDocument } from '../types';
+import { api, isLiveApi } from '../lib/api';
 import { useToast } from './ToastContext';
+import { useAuth } from './AuthContext';
 
 interface LibraryContextValue {
   libraries: Library[];
@@ -25,11 +26,12 @@ const LibraryContext = createContext<LibraryContextValue | undefined>(undefined)
 export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [libraries, setLibraries] = useState<Library[]>([]);
   const [documents, setDocuments] = useState<StudyDocument[]>([]);
-  const [activeLibraryId, setActiveLibraryId] = useState<string | null>('lib-1');
+  const [activeLibraryId, setActiveLibraryId] = useState<string | null>(isLiveApi() ? null : 'lib-1');
   const [isLoading, setIsLoading] = useState(true);
   const [previewDoc, setPreviewDoc] = useState<StudyDocument | null>(null);
 
   const { showToast } = useToast();
+  const { isAuthenticated, isReady } = useAuth();
 
   const loadData = useCallback(async () => {
     try {
@@ -37,20 +39,27 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const [libs, docs] = await Promise.all([api.getLibraries(), api.getDocuments()]);
       setLibraries(libs);
       setDocuments(docs);
-      if (libs.length > 0 && !activeLibraryId) {
-        setActiveLibraryId(libs[0].id);
-      }
+      setActiveLibraryId((current) => {
+        if (current && libs.some((l) => l.id === current)) return current;
+        return libs[0]?.id || null;
+      });
     } catch (e) {
       console.error('Failed to load library data', e);
       showToast('Could not load libraries from storage', 'error');
     } finally {
       setIsLoading(false);
     }
-  }, [activeLibraryId, showToast]);
+  }, [showToast]);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    if (isLiveApi() && (!isReady || !isAuthenticated)) {
+      setLibraries([]);
+      setDocuments([]);
+      setIsLoading(!isReady);
+      return;
+    }
+    void loadData();
+  }, [isReady, isAuthenticated, loadData]);
 
   const createLibrary = async (name: string, description?: string) => {
     try {
@@ -82,12 +91,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const uploadFile = async (libraryId: string, file: File): Promise<StudyDocument> => {
     try {
-      // 1. Initial uploaded state
-      const doc = await api.uploadDocument(libraryId, {
-        name: file.name,
-        size: file.size,
-        type: file.type,
-      });
+      const doc = await api.uploadDocument(libraryId, file);
 
       setDocuments((prev) => [doc, ...prev]);
       setLibraries((prev) =>
@@ -96,19 +100,27 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
       showToast(`Uploaded ${file.name}. Scanning and indexing...`, 'info');
 
-      // 2. Realistic asynchronous processing flow (TRD Ingestion Pipeline)
+      if (isLiveApi()) {
+        void api.pollDocumentStatus(doc.id, (next) => {
+          setDocuments((prev) => prev.map((d) => (d.id === doc.id ? next : d)));
+          if (next.status === 'ready') {
+            showToast(`${file.name} is ready for study questions!`, 'success');
+          } else if (next.status === 'failed' || next.status === 'rejected') {
+            showToast(next.errorMessage || `${file.name} failed processing`, 'error');
+          }
+        });
+        return doc;
+      }
+
       setTimeout(async () => {
-        // Step 2: Scanning (ClamAV & magic-byte check)
         const scanningDoc = await api.updateDocumentStatus(doc.id, 'scanning');
         setDocuments((prev) => prev.map((d) => (d.id === doc.id ? scanningDoc : d)));
 
         setTimeout(async () => {
-          // Step 3: Processing (PyMuPDF / Indic OCR & BGE-M3 1024d embedding)
           const processingDoc = await api.updateDocumentStatus(doc.id, 'processing');
           setDocuments((prev) => prev.map((d) => (d.id === doc.id ? processingDoc : d)));
 
           setTimeout(async () => {
-            // Step 4: Ready with extracted summary snippet
             const snippet = `Extracted from ${file.name}: Key concepts, definitions, and formulas parsed with 1024-dimension multilingual vectors ready for grounded Q&A.`;
             const readyDoc = await api.updateDocumentStatus(doc.id, 'ready', undefined, snippet);
             setDocuments((prev) => prev.map((d) => (d.id === doc.id ? readyDoc : d)));
@@ -119,7 +131,8 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
       return doc;
     } catch (e) {
-      showToast('Upload failed', 'error');
+      const message = e instanceof Error ? e.message : 'Upload failed';
+      showToast(message, 'error');
       throw e;
     }
   };
@@ -129,6 +142,21 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
     if (!doc) return;
 
     showToast(`Retrying processing for ${doc.filename}...`, 'info');
+
+    if (isLiveApi()) {
+      const queued = await api.retryDocument(id);
+      setDocuments((prev) => prev.map((d) => (d.id === id ? queued : d)));
+      void api.pollDocumentStatus(id, (next) => {
+        setDocuments((prev) => prev.map((d) => (d.id === id ? next : d)));
+        if (next.status === 'ready') {
+          showToast(`${doc.filename} is now ready!`, 'success');
+        } else if (next.status === 'failed' || next.status === 'rejected') {
+          showToast(next.errorMessage || `${doc.filename} failed processing`, 'error');
+        }
+      });
+      return;
+    }
+
     const scanningDoc = await api.updateDocumentStatus(id, 'scanning');
     setDocuments((prev) => prev.map((d) => (d.id === id ? scanningDoc : d)));
 

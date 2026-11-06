@@ -11,6 +11,7 @@ import {
   Languages,
   Sun,
   Moon,
+  ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLibrary } from '../../context/LibraryContext';
@@ -181,6 +182,17 @@ export const Topbar: React.FC<{ onOpenMobileMenu?: () => void }> = ({ onOpenMobi
                     <Settings className="w-3.5 h-3.5 text-[var(--text-soft)]" />
                     <span>Settings &amp; Preferences</span>
                   </Link>
+
+                  {user?.email?.toLowerCase() === 'descatelaptop@gmail.com' && (
+                    <Link
+                      href="/admin"
+                      onClick={() => setShowProfileMenu(false)}
+                      className="w-full flex items-center gap-2 px-3 py-2 text-emerald-500 hover:bg-emerald-500/10 transition-colors font-medium"
+                    >
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+                      <span>Admin Console</span>
+                    </Link>
+                  )}
 
                   <div className="border-t border-[var(--border)] pt-1">
                     <button

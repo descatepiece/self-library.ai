@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { LanguageCode, AnswerStyle, UsageQuota } from '../../types';
 import { api } from '../../lib/api';
+import { apiFetch } from '../../lib/http';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Input } from '../../components/ui/Input';
@@ -20,10 +21,13 @@ import {
   Sliders,
   HardDrive,
   MessageSquare,
+  Sparkles,
+  Check,
+  Zap,
 } from 'lucide-react';
 
 export const SettingsPage: React.FC = () => {
-  const { user, updatePreferences, answerStyle, signOut } = useAuth();
+  const { user, updatePreferences, answerStyle, signOut, refreshProfile } = useAuth();
   const { showToast } = useToast();
 
   const [selectedLanguage, setSelectedLanguage] = useState<LanguageCode>(
@@ -31,6 +35,7 @@ export const SettingsPage: React.FC = () => {
   );
   const [selectedStyle, setSelectedStyle] = useState<AnswerStyle>(answerStyle || 'short');
   const [quota, setQuota] = useState<UsageQuota | null>(null);
+  const [upgradingPlan, setUpgradingPlan] = useState<'compatible' | 'max' | null>(null);
 
   // Destructive deletion dialog state
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -43,7 +48,37 @@ export const SettingsPage: React.FC = () => {
       setQuota(q);
     };
     loadQuota();
-  }, []);
+  }, [user?.plan]);
+
+  const handleUpgradePlan = async (planId: 'compatible' | 'max') => {
+    setUpgradingPlan(planId);
+    try {
+      const order = await apiFetch<{ orderId: string; amount: number; planName: string }>('/v1/payments/create-order', {
+        method: 'POST',
+        body: JSON.stringify({ planId, billingCycle: 'monthly' }),
+      });
+
+      const verify = await apiFetch<{ ok: boolean; plan: string; message: string }>('/v1/payments/verify', {
+        method: 'POST',
+        body: JSON.stringify({
+          orderId: order.orderId,
+          paymentId: `pay_${Date.now()}`,
+          planId,
+        }),
+      });
+
+      if (verify.ok) {
+        showToast(verify.message || `Upgraded to ${planId.toUpperCase()}!`, 'success');
+        await refreshProfile();
+        const q = await api.getQuota();
+        setQuota(q);
+      }
+    } catch (err: any) {
+      showToast(err.message || 'Failed to complete plan upgrade', 'error');
+    } finally {
+      setUpgradingPlan(null);
+    }
+  };
 
   const handleSavePreferences = (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,20 +138,20 @@ export const SettingsPage: React.FC = () => {
       </div>
 
       {/* Preferences Section */}
-      <div className="p-6 rounded-xl bg-mocha-800/90 border border-champagne/15 shadow-card space-y-5">
-        <div className="flex items-center gap-2 border-b border-champagne/15 pb-3">
-          <Sliders className="w-4 h-4 text-champagne" />
-          <h2 className="text-sm font-semibold text-app-ink font-serif">Study Preferences</h2>
+      <div className="p-6 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-1 space-y-5">
+        <div className="flex items-center gap-2 border-b border-[var(--border)] pb-3">
+          <Sliders className="w-4 h-4 text-[var(--primary)]" />
+          <h2 className="text-sm font-semibold text-[var(--text)] font-serif">Study Preferences</h2>
         </div>
 
         <form onSubmit={handleSavePreferences} className="space-y-4 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="font-medium text-app-ink font-serif">Preferred Study Language</label>
+              <label className="font-medium text-[var(--text)] font-serif">Preferred Study Language</label>
               <select
                 value={selectedLanguage}
                 onChange={(e) => setSelectedLanguage(e.target.value as LanguageCode)}
-                className="w-full px-3 py-2 rounded-md bg-mocha-900 text-app-ink border border-champagne/20 focus:outline-none focus:border-champagne text-xs"
+                className="w-full px-3 py-2 rounded-md bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)] focus:outline-none focus:border-[var(--primary)] text-xs"
               >
                 <option value="hinglish">Hinglish (Hindi in Roman script with English terms)</option>
                 <option value="en">English (Standard)</option>
@@ -124,24 +159,24 @@ export const SettingsPage: React.FC = () => {
                 <option value="mr">मराठी (Marathi)</option>
                 <option value="kn">ಕನ್ನಡ (Kannada)</option>
               </select>
-              <p className="text-[11px] text-app-ink-tertiary">
+              <p className="text-[11px] text-[var(--text-soft)]">
                 The bot answers in this language while technical terms remain accurate.
               </p>
             </div>
 
             <div className="space-y-1.5">
-              <label className="font-medium text-app-ink font-serif">Default Answer Style</label>
+              <label className="font-medium text-[var(--text)] font-serif">Default Answer Style</label>
               <select
                 value={selectedStyle}
                 onChange={(e) => setSelectedStyle(e.target.value as AnswerStyle)}
-                className="w-full px-3 py-2 rounded-md bg-mocha-900 text-app-ink border border-champagne/20 focus:outline-none focus:border-champagne text-xs"
+                className="w-full px-3 py-2 rounded-md bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)] focus:outline-none focus:border-[var(--primary)] text-xs"
               >
                 <option value="short">Short &amp; Concise (Quick answers)</option>
                 <option value="detailed">Detailed Study (In-depth explanations)</option>
                 <option value="simple">Explain like I'm 15 (Simple analogies)</option>
                 <option value="exam-points">Exam-style (Numbered point structure)</option>
               </select>
-              <p className="text-[11px] text-app-ink-tertiary">
+              <p className="text-[11px] text-[var(--text-soft)]">
                 Can be overridden anytime in the Ask Your Notes composer.
               </p>
             </div>
@@ -156,60 +191,70 @@ export const SettingsPage: React.FC = () => {
       </div>
 
       {/* Plan & Usage Section */}
-      <div className="p-6 rounded-xl bg-mocha-800/90 border border-champagne/15 shadow-card space-y-5">
-        <div className="flex items-center justify-between border-b border-champagne/15 pb-3">
+      <div className="p-6 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-1 space-y-5">
+        <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
           <div className="flex items-center gap-2">
-            <CreditCard className="w-4 h-4 text-champagne/80" />
-            <h2 className="text-sm font-semibold text-app-ink font-serif">Plan &amp; Quotas (PRD Section 9)</h2>
+            <CreditCard className="w-4 h-4 text-[var(--primary)]" />
+            <h2 className="text-sm font-semibold text-[var(--text)] font-serif">Current Plan &amp; Quotas</h2>
           </div>
-          <span className="px-2.5 py-0.5 rounded text-xs font-medium bg-champagne/15 text-champagne border border-champagne/30">
-            {user?.plan === 'pro' ? 'Pro Student Plan' : 'Free Student Plan'}
+          <span className={`px-2.5 py-0.5 rounded text-xs font-semibold border ${
+            user?.plan === 'max'
+              ? 'bg-purple-500/15 text-purple-400 border-purple-500/25'
+              : user?.plan === 'compatible' || user?.plan === 'pro'
+              ? 'bg-blue-500/15 text-blue-500 border-blue-500/25'
+              : 'bg-[var(--surface-2)] text-[var(--text)] border-[var(--border)]'
+          }`}>
+            {user?.plan === 'max'
+              ? 'Max Scholar Pass'
+              : user?.plan === 'compatible' || user?.plan === 'pro'
+              ? 'Compatible Plus Plan'
+              : 'Free Student Starter'}
           </span>
         </div>
 
         {quota && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-            <div className="p-3.5 rounded-lg bg-mocha-900 border border-champagne/15 space-y-1">
-              <span className="text-app-ink-tertiary">Daily Questions</span>
-              <div className="font-mono text-base font-bold text-champagne">
+            <div className="p-3.5 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] space-y-1">
+              <span className="text-[var(--text-soft)]">Daily Questions</span>
+              <div className="font-mono text-base font-bold text-[var(--text)]">
                 {quota.dailyQuestionsUsed} / {quota.dailyQuestionsMax}
               </div>
-              <div className="w-full bg-mocha-700/60 h-1 rounded-full overflow-hidden">
+              <div className="w-full bg-[var(--surface-3)] h-1 rounded-full overflow-hidden">
                 <div
-                  className="bg-gradient-to-r from-champagne to-amber h-full"
+                  className="bg-[var(--primary)] h-full"
                   style={{
-                    width: `${(quota.dailyQuestionsUsed / quota.dailyQuestionsMax) * 100}%`,
+                    width: `${Math.min(100, (quota.dailyQuestionsUsed / (quota.dailyQuestionsMax || 1)) * 100)}%`,
                   }}
                 />
               </div>
             </div>
 
-            <div className="p-3.5 rounded-lg bg-mocha-900 border border-champagne/15 space-y-1">
-              <span className="text-app-ink-tertiary">Monthly Mock Tests</span>
-              <div className="font-mono text-base font-bold text-champagne">
+            <div className="p-3.5 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] space-y-1">
+              <span className="text-[var(--text-soft)]">Monthly Mock Tests</span>
+              <div className="font-mono text-base font-bold text-[var(--text)]">
                 {quota.monthlyTestsUsed} / {quota.monthlyTestsMax}
               </div>
-              <div className="w-full bg-mocha-700/60 h-1 rounded-full overflow-hidden">
+              <div className="w-full bg-[var(--surface-3)] h-1 rounded-full overflow-hidden">
                 <div
-                  className="bg-gradient-to-r from-champagne to-amber h-full"
+                  className="bg-[var(--primary)] h-full"
                   style={{
-                    width: `${(quota.monthlyTestsUsed / quota.monthlyTestsMax) * 100}%`,
+                    width: `${Math.min(100, (quota.monthlyTestsUsed / (quota.monthlyTestsMax || 1)) * 100)}%`,
                   }}
                 />
               </div>
             </div>
 
-            <div className="p-3.5 rounded-lg bg-mocha-900 border border-champagne/15 space-y-1">
-              <span className="text-app-ink-tertiary">Encrypted Storage</span>
-              <div className="font-mono text-base font-bold text-champagne">
+            <div className="p-3.5 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] space-y-1">
+              <span className="text-[var(--text-soft)]">Encrypted Storage</span>
+              <div className="font-mono text-base font-bold text-[var(--text)]">
                 {(quota.storageUsedBytes / (1024 * 1024)).toFixed(1)} /{' '}
                 {(quota.storageMaxBytes / (1024 * 1024)).toFixed(0)} MB
               </div>
-              <div className="w-full bg-mocha-700/60 h-1 rounded-full overflow-hidden">
+              <div className="w-full bg-[var(--surface-3)] h-1 rounded-full overflow-hidden">
                 <div
-                  className="bg-gradient-to-r from-champagne to-amber h-full"
+                  className="bg-[var(--primary)] h-full"
                   style={{
-                    width: `${(quota.storageUsedBytes / quota.storageMaxBytes) * 100}%`,
+                    width: `${Math.min(100, (quota.storageUsedBytes / (quota.storageMaxBytes || 1)) * 100)}%`,
                   }}
                 />
               </div>
@@ -217,24 +262,78 @@ export const SettingsPage: React.FC = () => {
           </div>
         )}
 
-        <div className="flex items-center justify-between text-xs text-app-ink-secondary pt-2">
-          <span>Need more libraries or unlimited mock tests?</span>
-          <Link href="/pricing" className="text-champagne font-semibold hover:underline">
-            View Pro Student Plan (₹149/mo) &rarr;
-          </Link>
-        </div>
+        {/* Upgrade Plan Cards */}
+        {user?.plan !== 'max' && (
+          <div className="pt-3 border-t border-[var(--border)] space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-[var(--text)] font-fraunces flex items-center gap-1.5">
+                <Zap className="w-3.5 h-3.5 text-amber-500" />
+                <span>Available Plan Upgrades:</span>
+              </span>
+              <Link href="/pricing" className="text-[11px] text-[var(--primary)] hover:underline">
+                Compare all features &rarr;
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              {/* Compatible Plan Card */}
+              {user?.plan !== 'compatible' && user?.plan !== 'pro' && (
+                <div className="p-4 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] space-y-3 flex flex-col justify-between">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-sm text-[var(--text)]">Compatible Plus</span>
+                      <span className="font-mono font-bold text-blue-500">₹149/mo</span>
+                    </div>
+                    <p className="text-[11px] text-[var(--text-soft)]">
+                      2 GB Storage, 150 questions/day, 15 libraries, and 30 tests/month.
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => handleUpgradePlan('compatible')}
+                    disabled={upgradingPlan !== null}
+                    className="w-full py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)] font-semibold text-xs hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
+                  >
+                    {upgradingPlan === 'compatible' ? 'Processing UPI/Card...' : 'Upgrade to Compatible (₹149)'}
+                  </button>
+                </div>
+              )}
+
+              {/* Max Plan Card */}
+              <div className="p-4 rounded-xl bg-purple-500/5 border border-purple-500/25 space-y-3 flex flex-col justify-between">
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-sm text-[var(--text)] flex items-center gap-1">
+                      <Sparkles className="w-3 h-3 text-purple-400" /> Max Scholar Pass
+                    </span>
+                    <span className="font-mono font-bold text-purple-400">₹349/mo</span>
+                  </div>
+                  <p className="text-[11px] text-[var(--text-soft)]">
+                    10 GB Storage, 500 questions/day, 50 libraries, and high-reasoning AI.
+                  </p>
+                </div>
+                <button
+                  onClick={() => handleUpgradePlan('max')}
+                  disabled={upgradingPlan !== null}
+                  className="w-full py-2 rounded-lg bg-purple-600 text-white font-semibold text-xs hover:bg-purple-700 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {upgradingPlan === 'max' ? 'Processing UPI/Card...' : 'Upgrade to Max Scholar (₹349)'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Privacy, DPDP 2023 & Data Rights */}
-      <div className="p-6 rounded-xl bg-mocha-800/90 border border-champagne/15 shadow-card space-y-5">
-        <div className="flex items-center justify-between border-b border-champagne/15 pb-3">
+      <div className="p-6 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-1 space-y-5">
+        <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-amber" />
-            <h2 className="text-sm font-semibold text-app-ink font-serif">
+            <ShieldCheck className="w-4 h-4 text-[var(--primary)]" />
+            <h2 className="text-sm font-semibold text-[var(--text)] font-serif">
               Privacy &amp; Data Rights (DPDP Act 2023)
             </h2>
           </div>
-          <span className="px-2.5 py-0.5 rounded text-xs font-medium bg-amber/15 text-amber border border-amber/30">
+          <span className="px-2.5 py-0.5 rounded text-xs font-medium bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)]">
             Strict Privacy Guarantee
           </span>
         </div>

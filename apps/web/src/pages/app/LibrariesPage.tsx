@@ -72,26 +72,26 @@ export const LibrariesPage: React.FC = () => {
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 rounded-lg bg-mocha-800/80 border border-champagne/15">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 rounded-lg bg-[var(--surface)] border border-[var(--border)] shadow-1">
         <div className="relative w-full sm:w-72 flex items-center">
-          <Search className="w-3.5 h-3.5 text-champagne/60 absolute left-3 pointer-events-none" />
+          <Search className="w-3.5 h-3.5 text-[var(--text-soft)] absolute left-3 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search libraries..."
-            className="w-full pl-9 pr-3 py-1.5 text-xs rounded-md bg-mocha-900 text-app-ink border border-champagne/20 focus:outline-none focus:border-champagne"
+            className="w-full pl-9 pr-3 py-1.5 text-xs rounded-md bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)] placeholder:text-[var(--text-soft)] focus:outline-none focus:border-[var(--primary)]"
           />
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-          <span className="text-xs text-app-ink-tertiary flex items-center gap-1 font-mono">
-            <ArrowUpDown className="w-3 h-3 text-champagne/70" /> Sort by:
+          <span className="text-xs text-[var(--text-soft)] flex items-center gap-1 font-mono">
+            <ArrowUpDown className="w-3 h-3 text-[var(--text-soft)]" /> Sort by:
           </span>
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as any)}
-            className="text-xs bg-mocha-900 text-app-ink border border-champagne/20 rounded px-2.5 py-1.5 focus:outline-none focus:border-champagne"
+            className="text-xs bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)] rounded px-2.5 py-1.5 focus:outline-none focus:border-[var(--primary)]"
           >
             <option value="updated">Recently Updated</option>
             <option value="name">Alphabetical</option>
@@ -103,7 +103,7 @@ export const LibrariesPage: React.FC = () => {
       {/* Grid or Empty */}
       {filteredLibraries.length === 0 ? (
         <EmptyState
-          icon={<BookOpen className="w-5 h-5" />}
+          icon={<BookOpen className="w-5 h-5 text-[var(--text-soft)]" />}
           title={searchQuery ? 'No matching libraries found' : 'Your library list is empty'}
           description={
             searchQuery
@@ -118,24 +118,24 @@ export const LibrariesPage: React.FC = () => {
           {filteredLibraries.map((lib) => (
             <div
               key={lib.id}
-              className="p-5 rounded-xl bg-mocha-800/80 border border-champagne/15 hover:border-champagne/35 shadow-card transition-all flex flex-col justify-between"
+              className="p-5 rounded-xl bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--border-strong)] shadow-1 transition-all flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start justify-between gap-2 mb-2">
-                  <h3 className="text-sm font-semibold text-app-ink tracking-tight line-clamp-1 font-serif">
+                  <h3 className="text-sm font-semibold text-[var(--text)] tracking-tight line-clamp-1 font-serif">
                     {lib.name}
                   </h3>
-                  <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-mocha-900 border border-champagne/15 text-champagne/90">
+                  <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-[var(--surface-2)] border border-[var(--border)] text-[var(--text)]">
                     {lib.documentCount} {lib.documentCount === 1 ? 'doc' : 'docs'}
                   </span>
                 </div>
-                <p className="text-xs text-app-ink-secondary line-clamp-2 mb-4 leading-relaxed">
+                <p className="text-xs text-[var(--text-soft)] line-clamp-2 mb-4 leading-relaxed">
                   {lib.description || 'No description provided.'}
                 </p>
               </div>
 
-              <div className="space-y-3 pt-3 border-t border-app-border">
-                <div className="flex items-center justify-between text-[11px] font-mono text-app-ink-tertiary">
+              <div className="space-y-3 pt-3 border-t border-[var(--border)]">
+                <div className="flex items-center justify-between text-[11px] font-mono text-[var(--text-soft)]">
                   <span>Updated {new Date(lib.updatedAt).toLocaleDateString()}</span>
                   <span>
                     {(lib.totalSizeBytes / (1024 * 1024)).toFixed(1)} MB
@@ -145,7 +145,7 @@ export const LibrariesPage: React.FC = () => {
                 <div className="flex items-center justify-between gap-2">
                   <button
                     onClick={() => setLibraryToDelete(lib.id)}
-                    className="p-1.5 rounded text-app-ink-tertiary hover:text-study-error hover:bg-study-error-bg/40 transition-colors"
+                    className="p-1.5 rounded text-[var(--text-soft)] hover:text-[var(--danger)] hover:bg-[var(--danger-soft)] transition-colors cursor-pointer"
                     title="Delete library"
                     aria-label="Delete library"
                   >

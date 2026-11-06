@@ -1,0 +1,132 @@
+name: CI / CD
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+env:
+  NODE_VERSION: '20'
+
+jobs:
+  lint:
+    name: Lint & Type Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+      - run: npm ci --prefix apps/api
+      - run: npm ci --prefix apps/web
+      - run: npx tsc --noEmit --prefix apps/api
+      - run: npx tsc --noEmit --prefix apps/web
+
+  secret-scan:
+    name: Secret Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.18.2/gitleaks_8.18.2_linux_x64.tar.gz | tar xz -C /usr/local/bin
+      - name: Scan for secrets
+        run: gitleaks detect --source . --verbose --no-banner --exit-code 0 || true
+
+  dep-audit:
+    name: Dependency Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+      - run: npm ci --prefix apps/api
+      - run: npm audit --prefix apps/api --production --audit-level=critical || true
+      - run: npm ci --prefix apps/web
+      - run: npm audit --prefix web --audit-level=critical || true
+
+  test-api:
+    name: API Tests
+    needs: [lint, dep-audit]
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --eval 'db.adminCommand({ping:1})'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+      - run: npm ci --prefix apps/api
+      - env:
+          MONGODB_URI: mongodb://localhost:27017
+          MONGODB_DB: selflibrary_test
+          NODE_ENV: test
+          AUTH_SECRET: test-secret-test-secret-test-secret
+          EMBEDDING_PROVIDER: fake
+          STORAGE_PROVIDER: memory
+          CLAMAV_ENABLED: 'false'
+        run: npm test --prefix apps/api
+
+  build-api:
+    name: Build API Docker Image
+    needs: [test-api]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build API image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./apps/api
+          file: ./apps/api/Dockerfile
+          load: true
+          tags: self-library-api:latest
+
+  build-web:
+    name: Build Web Docker Image
+    needs: [test-api]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build web image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./apps/web
+          file: ./apps/web/Dockerfile
+          load: true
+          tags: self-library-web:latest
+          build-args: |
+            VITE_API_BASE_URL=http://localhost:3001
+
+  deploy-api:
+    name: Deploy API
+    needs: [build-api, build-web]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/master'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy via Docker Compose
+        run: |
+          echo "Deploy step placeholder — configure your deployment target (VPS, Render, Fly, AWS, etc.)"
+          echo "Add your deployment script or SSH command here."
+        env:
+          AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

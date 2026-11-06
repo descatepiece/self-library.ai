@@ -7,7 +7,7 @@ import { ThemeProvider } from './context/ThemeContext';
 
 // Layouts
 import { PublicLayout } from './components/layout/PublicLayout';
-import { AppShell } from './components/layout/AppShell';
+import { AuthGate, GuestOnly } from './components/layout/AuthGate';
 
 // Public Pages
 import { HomePage } from './pages/public/HomePage';
@@ -32,14 +32,32 @@ import { TestResultPage } from './pages/app/TestResultPage';
 import { NotesStudioPage } from './pages/app/NotesStudioPage';
 import { ProgressPage } from './pages/app/ProgressPage';
 import { SettingsPage } from './pages/app/SettingsPage';
+import { DesignSystemPage } from './pages/dev/DesignSystemPage';
+import { StatesDevPage } from './pages/dev/StatesDevPage';
+import { AdminPage } from './pages/admin/AdminPage';
+import { I18nProvider } from './lib/i18n';
 
 export const App: React.FC = () => {
   return (
     <ThemeProvider>
-      <ToastProvider>
-        <AuthProvider>
-          <LibraryProvider>
-          <Switch>
+      <I18nProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <LibraryProvider>
+            <Switch>
+              {/* Dev Design System Routes */}
+              <Route path="/design-system">
+                <DesignSystemPage />
+              </Route>
+              <Route path="/design-system/states">
+                <StatesDevPage />
+              </Route>
+
+            {/* Admin Console Route */}
+            <Route path="/admin">
+              <AdminPage />
+            </Route>
+
             {/* Public Marketing Routes */}
             <Route path="/">
               <PublicLayout>
@@ -72,69 +90,81 @@ export const App: React.FC = () => {
             </Route>
 
             {/* Authentication Routes */}
-            <Route path="/signin" component={SignInPage} />
-            <Route path="/signup" component={SignUpPage} />
-            <Route path="/forgot-password" component={ForgotPasswordPage} />
+            <Route path="/signin">
+              <GuestOnly>
+                <SignInPage />
+              </GuestOnly>
+            </Route>
+            <Route path="/signup">
+              <GuestOnly>
+                <SignUpPage />
+              </GuestOnly>
+            </Route>
+            <Route path="/forgot-password">
+              <GuestOnly>
+                <ForgotPasswordPage />
+              </GuestOnly>
+            </Route>
 
             {/* Authenticated Application Shell Routes */}
             <Route path="/app">
-              <AppShell>
+              <AuthGate>
                 <DashboardPage />
-              </AppShell>
+              </AuthGate>
             </Route>
 
             <Route path="/app/libraries">
-              <AppShell>
+              <AuthGate>
                 <LibrariesPage />
-              </AppShell>
+              </AuthGate>
             </Route>
 
             <Route path="/app/libraries/:id">
-              <AppShell>
+              <AuthGate>
                 <LibraryDetailPage />
-              </AppShell>
+              </AuthGate>
             </Route>
 
             <Route path="/app/ask">
-              <AppShell>
+              <AuthGate>
                 <AskYourNotesPage />
-              </AppShell>
+              </AuthGate>
             </Route>
 
             <Route path="/app/tests">
-              <AppShell>
+              <AuthGate>
                 <MockTestsPage />
-              </AppShell>
+              </AuthGate>
             </Route>
 
             <Route path="/app/tests/:id/take">
-              <AppShell>
+              <AuthGate>
                 <ActiveTestPage />
-              </AppShell>
+              </AuthGate>
             </Route>
 
             <Route path="/app/tests/:id/results">
-              <AppShell>
+              <AuthGate>
                 <TestResultPage />
-              </AppShell>
+              </AuthGate>
             </Route>
 
             <Route path="/app/notes">
-              <AppShell>
+              <AuthGate>
                 <NotesStudioPage />
-              </AppShell>
+              </AuthGate>
             </Route>
 
             <Route path="/app/progress">
-              <AppShell>
+              <AuthGate>
                 <ProgressPage />
-              </AppShell>
+              </AuthGate>
             </Route>
 
             <Route path="/app/settings">
-              <AppShell>
+              <AuthGate>
                 <SettingsPage />
-              </AppShell>
+              </AuthGate>
             </Route>
 
             {/* Fallback to Home */}
@@ -145,6 +175,7 @@ export const App: React.FC = () => {
         </LibraryProvider>
       </AuthProvider>
     </ToastProvider>
+    </I18nProvider>
   </ThemeProvider>
   );
 };

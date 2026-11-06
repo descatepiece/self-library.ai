@@ -5,6 +5,8 @@ import { useToast } from '../../context/ToastContext';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { ShieldCheck } from 'lucide-react';
+import { LogoMark } from '../../components/shared/LogoMark';
+import { GoogleSignInButton } from '../../components/auth/GoogleSignInButton';
 
 export const SignUpPage: React.FC = () => {
   const [name, setName] = useState('');
@@ -28,32 +30,54 @@ export const SignUpPage: React.FC = () => {
       await signUp(email, name, password, isMinor, hasParentalConsent);
       showToast('Account created! Welcome to Self Library.', 'success');
       setLocation('/app');
-    } catch {
-      showToast('Registration failed. Please try again.', 'error');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Registration failed. Please try again.', 'error');
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-app-bg text-app-ink">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-[var(--bg)] text-[var(--text)] transition-colors duration-150">
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center space-y-2">
-          <Link href="/" className="inline-flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-accent text-white flex items-center justify-center font-bold text-sm shadow-subtle">
-              S
-            </div>
-            <span className="font-semibold text-app-ink tracking-tight">Self Library</span>
+          <Link
+            href="/"
+            className="inline-flex flex-col items-center gap-2 group"
+            onDoubleClick={(e) => {
+              e.preventDefault();
+              window.location.reload();
+            }}
+          >
+            <LogoMark size={48} onDoubleClick={() => window.location.reload()} />
+            <span className="wordmark text-xl">
+              Self <b>Library</b>
+            </span>
           </Link>
-          <h1 className="text-xl font-semibold text-app-ink tracking-tight">
+          <h1 className="text-xl font-semibold text-[var(--text)] tracking-tight">
             Create your study account
           </h1>
-          <p className="text-xs text-app-ink-secondary">
+          <p className="text-xs text-[var(--text-soft)]">
             Start uploading notes and getting answers in your language.
           </p>
         </div>
 
-        <div className="p-6 rounded-xl bg-app-surface border border-app-border shadow-card space-y-4">
+        <div className="p-6 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-1 space-y-4">
+          {/* Primary Google Sign Up Button */}
+          <GoogleSignInButton label="Sign up with Google" />
+
+          {/* Divider */}
+          <div className="relative my-4">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-[var(--border)]" />
+            </div>
+            <div className="relative flex justify-center text-xs">
+              <span className="bg-[var(--surface)] px-2 text-[11px] text-[var(--text-soft)] font-medium">
+                or register with email
+              </span>
+            </div>
+          </div>
+
           <form onSubmit={handleSignUp} className="space-y-3.5">
             <Input
               label="Full name"
@@ -84,14 +108,14 @@ export const SignUpPage: React.FC = () => {
             />
 
             {/* Open to all learners */}
-            <div className="pt-2 border-t border-app-border text-xs text-app-ink-secondary flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
+            <div className="pt-2 border-t border-[var(--border)] text-xs text-[var(--text-soft)] flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4 text-[var(--success)] shrink-0" />
               <span>Open to school, college, and lifelong students of all stages.</span>
             </div>
 
             <Button
               type="submit"
-              variant="primary"
+              variant="cta"
               size="md"
               className="w-full mt-3"
               isLoading={isLoading}
@@ -100,19 +124,19 @@ export const SignUpPage: React.FC = () => {
             </Button>
           </form>
 
-          <div className="pt-3 border-t border-app-border text-center text-xs text-app-ink-secondary">
+          <div className="pt-3 border-t border-[var(--border)] text-center text-xs text-[var(--text-soft)]">
             Already have an account?{' '}
-            <Link href="/signin" className="text-accent font-semibold hover:underline">
+            <Link href="/signin" className="text-[var(--primary)] font-semibold hover:underline">
               Sign in
             </Link>
           </div>
         </div>
 
-        <div className="text-center text-[11px] text-app-ink-tertiary">
-          By signing up, you agree to our Terms of Service &amp; Privacy Policy.
+        <div className="text-center text-[11px] text-[var(--text-soft)] flex items-center justify-center gap-1.5">
+          <ShieldCheck className="w-3.5 h-3.5 text-[var(--success)]" />
+          <span>India DPDP Act 2023 compliant student data protection</span>
         </div>
       </div>
     </div>
   );
 };
-

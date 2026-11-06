@@ -29,7 +29,7 @@ export const CitationDrawer: React.FC<CitationDrawerProps> = ({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/20"
+            className="fixed inset-0 bg-black/40 backdrop-blur-xs"
           />
 
           {/* Drawer Panel */}
@@ -38,40 +38,40 @@ export const CitationDrawer: React.FC<CitationDrawerProps> = ({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 30, stiffness: 350 }}
-            className="relative w-full max-w-md h-full bg-app-surface border-l border-app-border shadow-modal p-6 flex flex-col justify-between z-10 overflow-y-auto"
+            className="relative w-full max-w-md h-full bg-[var(--surface)] border-l border-[var(--border)] shadow-2 p-6 flex flex-col justify-between z-10 overflow-y-auto"
           >
             <div className="space-y-5">
               {/* Header */}
-              <div className="flex items-start justify-between border-b border-app-border pb-4">
+              <div className="flex items-start justify-between border-b border-[var(--border)] pb-4">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
                     <Badge variant="accent">VERIFIED CITATION</Badge>
-                    <span className="text-xs font-mono text-app-ink-secondary">
+                    <span className="text-xs font-mono text-[var(--text-soft)]">
                       Score: {citation.score ? citation.score.toFixed(2) : '0.89'}
                     </span>
                   </div>
-                  <h3 className="text-base font-semibold text-app-ink">
+                  <h3 className="text-base font-semibold text-[var(--text)]">
                     Source Document Snippet
                   </h3>
                 </div>
                 <button
                   onClick={onClose}
                   aria-label="Close citation drawer"
-                  className="p-1 rounded text-app-ink-tertiary hover:text-app-ink hover:bg-app-surface-muted transition-colors"
+                  className="p-1.5 rounded-lg text-[var(--text-soft)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
               {/* Document Meta */}
-              <div className="p-3.5 rounded-lg bg-app-surface-subtle border border-app-border space-y-1.5">
-                <div className="flex items-center gap-2 text-xs font-medium text-app-ink">
-                  <FileText className="w-4 h-4 text-accent" />
+              <div className="p-3.5 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] space-y-1.5">
+                <div className="flex items-center gap-2 text-xs font-medium text-[var(--text)]">
+                  <FileText className="w-4 h-4 text-[var(--primary)]" />
                   <span className="truncate">{citation.documentName}</span>
                 </div>
-                <div className="text-xs text-app-ink-secondary flex items-center justify-between font-mono">
+                <div className="text-xs text-[var(--text-soft)] flex items-center justify-between font-mono">
                   <span>Page / Slide: {citation.pageNumber}</span>
-                  <span className="text-study-success flex items-center gap-1 font-sans">
+                  <span className="text-[var(--success)] flex items-center gap-1 font-sans">
                     <ShieldCheck className="w-3.5 h-3.5" />
                     Strictly Grounded
                   </span>
@@ -80,28 +80,28 @@ export const CitationDrawer: React.FC<CitationDrawerProps> = ({
 
               {/* Exact Snippet */}
               <div className="space-y-2">
-                <label className="text-xs font-medium text-app-ink-secondary uppercase tracking-wider">
+                <label className="text-xs font-medium text-[var(--text-soft)] uppercase tracking-wider">
                   Retrieved Text Chunk
                 </label>
-                <div className="p-4 rounded-lg bg-app-bg border border-app-border text-xs sm:text-sm text-app-ink leading-relaxed font-sans">
+                <div className="p-4 rounded-lg bg-[var(--bg)] border border-[var(--border)] text-xs sm:text-sm text-[var(--text)] leading-relaxed font-sans">
                   &ldquo;{citation.snippet}&rdquo;
                 </div>
               </div>
 
               {/* Grounding Explanation */}
-              <div className="p-3 rounded-lg bg-study-success-bg/40 border border-study-success-border text-xs text-study-success space-y-1">
-                <div className="font-medium flex items-center gap-1.5">
+              <div className="p-3.5 rounded-lg bg-[var(--success-soft)] border border-[var(--success)]/20 text-xs text-[var(--success)] space-y-1">
+                <div className="font-semibold flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   Grounded Verification Guarantee
                 </div>
-                <p className="text-[11px] text-app-ink-secondary leading-normal">
+                <p className="text-[11px] text-[var(--text)] leading-normal">
                   Self Library only uses retrieved chunks from your uploaded material. The bot does not invent outside facts in Strict Mode.
                 </p>
               </div>
             </div>
 
             {/* Footer action */}
-            <div className="pt-4 border-t border-app-border flex items-center justify-between">
+            <div className="pt-4 border-t border-[var(--border)] flex items-center justify-between">
               <Button variant="secondary" size="sm" onClick={onClose}>
                 Done
               </Button>
@@ -122,4 +122,3 @@ export const CitationDrawer: React.FC<CitationDrawerProps> = ({
     </AnimatePresence>
   );
 };
-

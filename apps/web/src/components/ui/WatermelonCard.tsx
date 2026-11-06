@@ -54,15 +54,15 @@ export const WatermelonCard: React.FC<WatermelonCardProps> = ({
   };
 
   const glowStyles = {
-    amber: 'hover:shadow-[0_0_35px_-5px_rgba(200,121,44,0.35)] hover:border-amber/50',
-    champagne: 'hover:shadow-[0_0_35px_-5px_rgba(244,217,160,0.30)] hover:border-champagne/50',
-    crimson: 'hover:shadow-[0_0_35px_-5px_rgba(163,28,27,0.35)] hover:border-[#A31C1B]/50',
+    amber: 'hover:shadow-[0_0_35px_-5px_rgba(225,29,72,0.35)] hover:border-rose-500/50',
+    champagne: 'hover:shadow-[0_0_35px_-5px_rgba(16,185,129,0.30)] hover:border-emerald-500/50',
+    crimson: 'hover:shadow-[0_0_35px_-5px_rgba(225,29,72,0.35)] hover:border-rose-500/50',
     violet: 'hover:shadow-[0_0_35px_-5px_rgba(139,92,246,0.38)] hover:border-violet-500/50',
     cyan: 'hover:shadow-[0_0_35px_-5px_rgba(34,211,238,0.32)] hover:border-cyan-400/50',
-    pink: 'hover:shadow-[0_0_35px_-5px_rgba(244,63,94,0.35)] hover:border-watermelon-500/40',
+    pink: 'hover:shadow-[0_0_35px_-5px_rgba(244,63,94,0.35)] hover:border-rose-500/40',
     emerald: 'hover:shadow-[0_0_35px_-5px_rgba(16,185,129,0.35)] hover:border-emerald-500/40',
     purple: 'hover:shadow-[0_0_35px_-5px_rgba(139,92,246,0.35)] hover:border-violet-500/40',
-    none: 'hover:border-app-border',
+    none: 'hover:border-white/20',
   };
 
   return (

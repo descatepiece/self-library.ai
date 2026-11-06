@@ -21,7 +21,7 @@ export const CitationBadge: React.FC<CitationBadgeProps> = ({
       onClick={() => onClick(citation)}
       type="button"
       className={cn(
-        'inline-flex items-center gap-1 px-1.5 py-0.5 text-[11px] font-mono rounded bg-accent-light text-accent border border-accent-border hover:bg-accent hover:text-[var(--app-primary-btn-ink,#ffffff)] transition-colors cursor-pointer select-none align-baseline ml-1',
+        'inline-flex items-center gap-1 px-1.5 py-0.5 text-[11px] font-mono rounded bg-[var(--highlight-soft)] text-[var(--text)] border border-[var(--border)] hover:border-[var(--primary)] hover:bg-[var(--highlight-soft)]/80 transition-colors cursor-pointer select-none align-baseline ml-1',
         className
       )}
       title={`${citation.documentName} • Page ${citation.pageNumber}`}
@@ -34,4 +34,3 @@ export const CitationBadge: React.FC<CitationBadgeProps> = ({
     </button>
   );
 };
-

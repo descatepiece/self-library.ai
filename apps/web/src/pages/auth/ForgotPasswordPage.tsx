@@ -4,6 +4,7 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { useToast } from '../../context/ToastContext';
 import { ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { LogoMark } from '../../components/shared/LogoMark';
 
 export const ForgotPasswordPage: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -23,27 +24,34 @@ export const ForgotPasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-app-bg text-app-ink">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-[var(--bg)] text-[var(--text)] transition-colors duration-150">
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center space-y-2">
-          <Link href="/signin" className="inline-flex items-center gap-1.5 text-xs text-app-ink-secondary hover:text-app-ink mb-2">
+          <Link href="/signin" className="inline-flex items-center gap-1.5 text-xs text-[var(--text-soft)] hover:text-[var(--text)] mb-2">
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Sign In</span>
           </Link>
-          <h1 className="text-xl font-semibold text-app-ink tracking-tight">
+          <div
+            className="flex justify-center mb-1 cursor-pointer"
+            onDoubleClick={() => window.location.reload()}
+            title="Double-click to refresh"
+          >
+            <LogoMark size={48} onDoubleClick={() => window.location.reload()} />
+          </div>
+          <h1 className="text-xl font-semibold text-[var(--text)] tracking-tight">
             Reset your password
           </h1>
-          <p className="text-xs text-app-ink-secondary">
+          <p className="text-xs text-[var(--text-soft)]">
             Enter your email to receive a secure recovery code.
           </p>
         </div>
 
-        <div className="p-6 rounded-xl bg-app-surface border border-app-border shadow-card">
+        <div className="p-6 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-1">
           {submitted ? (
             <div className="text-center space-y-3 py-2">
-              <CheckCircle2 className="w-8 h-8 text-study-success mx-auto" />
-              <h3 className="text-sm font-semibold text-app-ink">Check your email</h3>
-              <p className="text-xs text-app-ink-secondary leading-relaxed">
+              <CheckCircle2 className="w-8 h-8 text-[var(--success)] mx-auto" />
+              <h3 className="text-sm font-semibold text-[var(--text)]">Check your email</h3>
+              <p className="text-xs text-[var(--text-soft)] leading-relaxed">
                 We sent a secure password reset link to <strong>{email}</strong>.
               </p>
               <Link href="/signin">
@@ -66,7 +74,7 @@ export const ForgotPasswordPage: React.FC = () => {
 
               <Button
                 type="submit"
-                variant="primary"
+                variant="cta"
                 size="md"
                 className="w-full"
                 isLoading={isLoading}
@@ -80,4 +88,3 @@ export const ForgotPasswordPage: React.FC = () => {
     </div>
   );
 };
-

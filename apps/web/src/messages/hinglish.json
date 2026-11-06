@@ -1,0 +1,104 @@
+{
+  "empty": {
+    "libraries_title": "Abhi koi library nahi hai",
+    "libraries_desc": "Apni pehli library banao aur study notes upload karo.",
+    "libraries_action": "Library Banao",
+    "files_title": "Notes daalo, baaki hum sambhal lenge",
+    "files_desc": "PDF, PPT, DOCX ya image upload karo. 20 MB tak allowed hai.",
+    "files_action": "Notes Upload Karo",
+    "chats_prompt_1": "Is chapter ke key formulas kya hain?",
+    "chats_prompt_2": "Main concept ko 3 bullet points me samjhao",
+    "chats_prompt_3": "Exam ke liye most repeated definition kya hai?",
+    "chats_guarantee": "Sirf tumhare notes se jawab milega (Strict Grounding)",
+    "tests_title": "Abhi koi test nahi bana",
+    "tests_desc": "Apne notes se customized mock tests generate karo aur exam readiness check karo.",
+    "tests_action": "Mock Test Banao",
+    "tests_need_notes": "Pehle kuch notes upload karo taaki questions generate ho sakein.",
+    "notes_title": "Studio abhi khali hai",
+    "notes_desc": "Apne notes se clean revision sheets aur summary generate karo.",
+    "notes_action": "Clean Notes Banao",
+    "weak_topics_clean": "Shabash! Abhi tak koi weak topic identify nahi hua."
+  },
+  "loading": {
+    "reading_notes": "Tumhare notes padh raha hoon...",
+    "generating_questions": "Questions bana raha hoon...",
+    "checking_answers": "Answers verify kar raha hoon...",
+    "submitting": "Bhej raha hoon...",
+    "uploading": "Uploading...",
+    "scanning": "Scanning (ClamAV security check)...",
+    "processing": "Reading your notes...",
+    "ready": "Ready"
+  },
+  "error": {
+    "generic_title": "Kuch gadbad ho gayi",
+    "generic_desc": "Ye hamari taraf se issue hai, tumhari galti nahi hai. Tumhara kaam safe hai.",
+    "retry": "Phir se try karo",
+    "go_dashboard": "Dashboard par jao",
+    "chat_failed": "Jawab nahi aa paya. Notes safe hain.",
+    "chat_retry": "Retry answer",
+    "edit_question": "Sawal edit karo",
+    "page_crashed_title": "Page load nahi ho paya",
+    "page_crashed_desc": "Ek chhota issue aaya hai. Page reload karke continue karo.",
+    "reload": "Page reload karo",
+    "not_found_title": "Ye page nahi mila",
+    "not_found_desc": "Jo link tum dhundh rahe ho wo exist nahi karti ya access remove ho gaya hai.",
+    "rate_limited_title": "Thoda ruko, bahut jaldi ho gaya",
+    "rate_limited_desc": "Thodi der baad dobara sawal bhejo.",
+    "service_busy_title": "Abhi server par load zyada hai",
+    "service_busy_desc": "Thoda wait karo, system auto-retry kar raha hai."
+  },
+  "offline": {
+    "banner": "Internet nahi hai. Tumhara kaam aur drafts safe hain.",
+    "reconnected": "Wapas online ho gaye. Ab sawal bhej sakte ho.",
+    "card_title": "Internet check karo",
+    "card_desc": "Lagta hai connection toot gaya hai. Network aate hi page update ho jayega.",
+    "retry": "Connection check karo"
+  },
+  "slow_network": {
+    "hint": "Network slow lag raha hai, thoda time lagega...",
+    "banner": "Slow network detected. Heavy files me thoda extra time lag sakta hai.",
+    "timeout_action": "Cancel ya Retry"
+  },
+  "no_result": {
+    "search_title": "Kuch nahi mila",
+    "search_desc": "Diye gaye search keyword se koi document ya chunk match nahi hua.",
+    "clear_filters": "Filters hatao",
+    "not_in_notes_title": "Ye tumhare notes me nahi mila",
+    "not_in_notes_desc": "Strict Mode on hai. Self Library sirf tumhare uploaded study material se answers deti hai, bahar se guess nahi karti.",
+    "switch_scope": "Dusri file me dekho",
+    "extended_mode": "Notes ke bahar se poocho (Extended)",
+    "rephrase": "Sawal badal ke poocho",
+    "not_enough_notes": "Is topic par test banane ke liye notes thode kam hain. Kuch aur pages upload karo."
+  },
+  "permission": {
+    "denied_title": "Is area ki permission nahi hai",
+    "denied_desc": "Tumhare account ke paas is resource ko access karne ki permission nahi hai.",
+    "quota_title": "Aaj ki free limit poori ho gayi",
+    "quota_desc": "Aapke plan ke daily queries use ho chuke hain. Kal subah limit reset ho jayegi.",
+    "upgrade_pro": "Pro Plan Dekho",
+    "tomorrow": "Kal wapas aana"
+  },
+  "session": {
+    "expired_title": "Session khatam ho gaya",
+    "expired_desc": "Suraksha ke liye session logout ho gaya. Dubara login karo, tumhara likha hua kaam wahin rahega.",
+    "login_again": "Login karo",
+    "logout": "Sign Out",
+    "restored": "Wapas aa gaye! Tumhara draft continue karne ke liye ready hai."
+  },
+  "validation": {
+    "required": "Ye zaroori hai.",
+    "email": "Email sahi nahi lag raha, jaise name@example.com.",
+    "password_min": "Password kam se kam 8 characters ka hona chahiye.",
+    "name_length": "Naam 1 se 120 characters ka hona chahiye.",
+    "file_type": "Ye file type support nahi hota. PDF, PPT, DOCX ya image daalo.",
+    "file_size": "File 20 MB se badi hai. Chhoti file ya kam pages try karo."
+  },
+  "success": {
+    "notes_uploaded": "Notes upload ho gaye aur pipeline scanning complete hui.",
+    "library_created": "Library safaltapoorvak ban gayi.",
+    "test_submitted": "Test submit ho gaya! Detailed diagnostics niche dekhein.",
+    "saved": "Changes save ho gaye.",
+    "undo": "Undo"
+  }
+}
+

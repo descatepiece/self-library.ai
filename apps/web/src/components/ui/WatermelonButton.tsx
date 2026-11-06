@@ -25,19 +25,19 @@ export const WatermelonButton: React.FC<WatermelonButtonProps> = ({
 
   const variantStyles = {
     champagne:
-      'bg-gradient-to-r from-champagne via-champagne-300 to-amber text-[#17120E] shadow-[0_0_20px_rgba(244,217,160,0.35)] hover:shadow-[0_0_30px_rgba(244,217,160,0.55)] border border-champagne/40 font-medium',
+      'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-[0_0_20px_rgba(16,185,129,0.35)] hover:shadow-[0_0_30px_rgba(16,185,129,0.55)] border border-emerald-400/40 font-medium',
     amber:
-      'bg-gradient-to-r from-amber to-amber-600 text-white shadow-[0_0_20px_rgba(200,121,44,0.35)] hover:shadow-[0_0_30px_rgba(200,121,44,0.55)] border border-amber/40 font-medium',
+      'bg-gradient-to-r from-rose-500 to-rose-600 text-white shadow-[0_0_20px_rgba(225,29,72,0.35)] hover:shadow-[0_0_30px_rgba(225,29,72,0.55)] border border-rose-400/40 font-medium',
     watermelon:
-      'bg-gradient-to-r from-[#A31C1B] to-[#881615] text-white shadow-[0_0_20px_rgba(163,28,27,0.4)] hover:shadow-[0_0_30px_rgba(163,28,27,0.6)] border border-rose-400/30 font-medium',
+      'bg-gradient-to-r from-rose-600 via-rose-500 to-emerald-600 text-white shadow-[0_0_25px_rgba(225,29,72,0.45)] hover:shadow-[0_0_35px_rgba(225,29,72,0.65)] border border-rose-400/40 font-medium',
     rind:
-      'bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-[0_0_20px_rgba(16,185,129,0.35)] hover:shadow-[0_0_30px_rgba(16,185,129,0.55)] border border-emerald-400/30',
+      'bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-[0_0_20px_rgba(16,185,129,0.35)] hover:shadow-[0_0_30px_rgba(16,185,129,0.55)] border border-emerald-400/30 font-medium',
     glass:
-      'bg-mocha-900/70 hover:bg-mocha-800 text-champagne border border-champagne/20 hover:border-champagne/40 backdrop-blur-md shadow-lg',
+      'bg-slate-900/80 hover:bg-slate-800/90 text-white border border-white/10 hover:border-emerald-500/40 backdrop-blur-md shadow-lg',
     outline:
-      'bg-transparent hover:bg-champagne/15 text-champagne border border-champagne/40 hover:border-champagne',
+      'bg-transparent hover:bg-emerald-500/10 text-emerald-400 border border-emerald-500/40 hover:border-emerald-400',
     ghost:
-      'bg-transparent hover:bg-mocha-800/60 text-app-ink-secondary hover:text-champagne border-transparent',
+      'bg-transparent hover:bg-white/5 text-slate-300 hover:text-white border-transparent',
   };
 
   return (

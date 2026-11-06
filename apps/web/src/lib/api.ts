@@ -1,9 +1,6 @@
 import {
-  UserProfile,
   Library,
   StudyDocument,
-  ChatMessage,
-  Conversation,
   MockTest,
   TestQuestion,
   TestAttempt,
@@ -11,8 +8,10 @@ import {
   UsageQuota,
   LanguageCode,
 } from '../types';
+import { liveApi } from './api.live';
+import { isLiveApi } from './http';
 
-const API_BASE_URL = 'http://localhost:8000';
+export { API_BASE_URL, isLiveApi } from './http';
 
 // Default initial state for local persistent fallback when backend is offline
 const ALLOWED_EXTENSIONS = ['.pdf', '.pptx', '.docx', '.txt', '.md', '.jpg', '.jpeg', '.png', '.webp'];
@@ -208,7 +207,7 @@ function saveToStorage<T>(key: string, value: T): void {
   }
 }
 
-export const api = {
+const localApi = {
   // --- LIBRARIES (TRD: /v1/libraries) ---
   async getLibraries(): Promise<Library[]> {
     return loadFromStorage<Library[]>(STORAGE_KEYS.LIBRARIES, INITIAL_LIBRARIES);
@@ -509,4 +508,51 @@ export const api = {
   async deleteUserData(): Promise<void> {
     Object.values(STORAGE_KEYS).forEach((k) => localStorage.removeItem(k));
   },
+};
+
+export const api = {
+  getLibraries: () => (isLiveApi() ? liveApi.getLibraries() : localApi.getLibraries()),
+  createLibrary: (name: string, description?: string) =>
+    isLiveApi() ? liveApi.createLibrary(name, description) : localApi.createLibrary(name, description),
+  deleteLibrary: (id: string) => (isLiveApi() ? liveApi.deleteLibrary(id) : localApi.deleteLibrary(id)),
+  getDocuments: (libraryId?: string) =>
+    isLiveApi() ? liveApi.getDocuments(libraryId) : localApi.getDocuments(libraryId),
+  uploadDocument: (libraryId: string, file: File | { name: string; size: number; type: string }) => {
+    if (isLiveApi()) {
+      if (!(file instanceof File)) {
+        throw new Error('A File object is required when uploading to the API');
+      }
+      return liveApi.uploadDocument(libraryId, file);
+    }
+    return localApi.uploadDocument(libraryId, file);
+  },
+  updateDocumentStatus: localApi.updateDocumentStatus.bind(localApi),
+  getDocumentStatus: (id: string) => liveApi.getDocumentStatus(id),
+  pollDocumentStatus: liveApi.pollDocumentStatus.bind(liveApi),
+  retryDocument: (id: string) => liveApi.retryDocument(id),
+  deleteDocument: (id: string) => (isLiveApi() ? liveApi.deleteDocument(id) : localApi.deleteDocument(id)),
+  getMockTests: localApi.getMockTests.bind(localApi),
+  createMockTest: localApi.createMockTest.bind(localApi),
+  getAttempts: localApi.getAttempts.bind(localApi),
+  submitAttempt: localApi.submitAttempt.bind(localApi),
+  getNotes: localApi.getNotes.bind(localApi),
+  saveNotes: localApi.saveNotes.bind(localApi),
+  updateNotes: localApi.updateNotes.bind(localApi),
+  getQuota: localApi.getQuota.bind(localApi),
+  deleteUserData: async () => {
+    if (isLiveApi()) {
+      try {
+        await liveApi.signOut();
+      } catch {
+        // still wipe local copies
+      }
+    }
+    return localApi.deleteUserData();
+  },
+  getMe: () => liveApi.getMe(),
+  signIn: (email: string, password: string) => liveApi.signIn(email, password),
+  signInWithGoogle: (idToken: string) => liveApi.signInWithGoogle(idToken),
+  signUp: liveApi.signUp.bind(liveApi),
+  signOut: () => liveApi.signOut(),
+  updateProfile: liveApi.updateProfile.bind(liveApi),
 };

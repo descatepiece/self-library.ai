@@ -1,225 +1,222 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'wouter';
-import { motion, AnimatePresence } from 'motion/react';
-import { Button } from '../ui/Button';
+import { motion, AnimatePresence, useScroll, useSpring } from 'motion/react';
 import { useAuth } from '../../context/AuthContext';
-import { ShieldCheck, BookOpen, Sparkles, ArrowRight, Menu, X } from 'lucide-react';
+import { useAppTheme } from '../../context/ThemeContext';
+import { ArrowRight, Sun, Moon, Menu, X, Shield } from 'lucide-react';
+import { LogoMark } from '../shared/LogoMark';
 
 export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [location] = useLocation();
   const { isAuthenticated } = useAuth();
+  const { isDark, toggleTheme } = useAppTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Top reading progress indicator
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 100,
+    damping: 30,
+    restDelta: 0.001,
+  });
 
   const links = [
     { href: '/', label: 'Overview' },
-    { href: '/features', label: 'Features' },
-    { href: '/pricing', label: 'Pricing' },
-    { href: '/about', label: 'About' },
-    { href: '/privacy', label: 'Privacy & Trust' },
+    { href: '#problem', label: 'Problem' },
+    { href: '#how-it-works', label: 'How it works' },
+    { href: '#languages', label: 'Languages' },
+    { href: '#mock-tests', label: 'Mock tests' },
+    { href: '#faq', label: 'FAQ' },
   ];
 
   return (
     <div
-      data-theme="public"
-      className="public-theme min-h-screen flex flex-col justify-between bg-public-base text-app-ink"
-      style={{
-        backgroundImage: 'radial-gradient(circle at 50% 0%, #06110C 0%, #171717 65%, #0E0E0E 100%)',
-        backgroundAttachment: 'fixed',
-      }}
+      data-theme={isDark ? 'dark' : 'light'}
+      className="relative min-h-screen flex flex-col justify-between transition-colors duration-150 font-sans bg-[var(--bg)] text-[var(--text)]"
     >
+      {/* Top Reading Progress Bar */}
+      <motion.div
+        className="fixed top-0 left-0 right-0 h-1 bg-[var(--primary)] origin-left z-50"
+        style={{ scaleX }}
+      />
+
       {/* Editorial Header */}
-      <header className="sticky top-0 z-40 bg-[#1E1E1E]/90 backdrop-blur-md border-b border-white/10">
+      <header className="sticky top-0 z-40 bg-[var(--bg)]/95 backdrop-blur-md border-b border-[var(--border)] transition-colors duration-150">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-public-crimson flex items-center justify-center text-white font-bold text-sm shadow-[0_0_15px_rgba(163,28,27,0.35)]">
-              S
-            </div>
+          {/* Logo — double-click to refresh */}
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 group"
+            onDoubleClick={(e) => {
+              e.preventDefault();
+              window.location.reload();
+            }}
+          >
+            <LogoMark size={32} onDoubleClick={() => window.location.reload()} />
             <div>
-              <span className="text-sm font-semibold tracking-tight text-app-ink block leading-none">
-                Self Library
+              <span className="wordmark text-lg">
+                Self <b>Library</b>
               </span>
-              <span className="text-[10px] text-app-ink-tertiary">
-                Your notes, your language
+              <span className="text-[11px] text-[var(--text-soft)] block font-sans">
+                Apne notes, apni bhasha
               </span>
             </div>
           </Link>
 
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-app-ink-secondary">
+          {/* Desktop Navigation Links */}
+          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[var(--text-soft)]">
             {links.map((link) => (
-              <Link
+              <a
                 key={link.href}
                 href={link.href}
-                className={`transition-colors hover:text-app-ink ${
-                  location === link.href ? 'text-public-crimson font-semibold' : ''
-                }`}
+                className="hover:text-[var(--text)] transition-colors py-1"
               >
                 {link.label}
-              </Link>
+              </a>
             ))}
           </nav>
 
-          {/* Right Action (Desktop) */}
-          <div className="hidden sm:flex items-center gap-3">
+          {/* Header Actions */}
+          <div className="flex items-center gap-3">
+            {/* Theme Toggle Button (Sun / Moon) - DESIGN.md #7 */}
+            <motion.button
+              whileTap={{ scale: 0.95 }}
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              className="p-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
+            >
+              {isDark ? (
+                <Moon className="w-4 h-4 text-emerald-400" />
+              ) : (
+                <Sun className="w-4 h-4 text-amber-500" />
+              )}
+            </motion.button>
+
+            {/* Auth / App CTA */}
             {isAuthenticated ? (
               <Link href="/app">
-                <Button variant="primary" size="sm" icon={<ArrowRight className="w-3.5 h-3.5" />}>
-                  Go to App
-                </Button>
+                <button className="px-4 py-2 rounded-lg text-sm font-semibold bg-[var(--cta)] text-[var(--cta-fg)] border border-[var(--cta-border)] hover:bg-[var(--cta-hover)] shadow-1 transition-colors flex items-center gap-1.5 cursor-pointer">
+                  <span>Open Library</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
               </Link>
             ) : (
-              <div className="flex items-center gap-2">
+              <div className="hidden sm:flex items-center gap-2">
                 <Link href="/signin">
-                  <Button variant="ghost" size="sm">
-                    Sign In
-                  </Button>
+                  <span className="px-3 py-2 text-sm font-medium text-[var(--text-soft)] hover:text-[var(--text)] cursor-pointer">
+                    Sign in
+                  </span>
                 </Link>
                 <Link href="/signup">
-                  <Button variant="primary" size="sm">
-                    Get Started
-                  </Button>
+                  <button className="px-4 py-2 rounded-lg text-sm font-semibold bg-[var(--cta)] text-[var(--cta-fg)] border border-[var(--cta-border)] hover:bg-[var(--cta-hover)] shadow-1 transition-colors cursor-pointer">
+                    Try free
+                  </button>
                 </Link>
               </div>
             )}
-          </div>
 
-          {/* Mobile Menu Toggle Button */}
-          <div className="flex sm:hidden items-center gap-2">
-            {isAuthenticated ? (
-              <Link href="/app">
-                <Button variant="primary" size="sm">
-                  App
-                </Button>
-              </Link>
-            ) : (
-              <Link href="/signup">
-                <Button variant="primary" size="sm">
-                  Join
-                </Button>
-              </Link>
-            )}
+            {/* Mobile Hamburger */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              aria-expanded={mobileMenuOpen}
-              className="p-1.5 rounded-md text-app-ink-secondary hover:text-app-ink hover:bg-app-surface-muted transition-colors cursor-pointer"
+              className="md:hidden p-2 rounded-lg text-[var(--text-soft)] hover:text-[var(--text)] border border-[var(--border)]"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Animated Dropdown Navigation */}
+        {/* Mobile Navigation Drawer */}
         <AnimatePresence>
           {mobileMenuOpen && (
-            <motion.nav
+            <motion.div
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="sm:hidden border-t border-app-border bg-app-surface px-4 py-3 space-y-1.5 overflow-hidden"
+              className="md:hidden border-t border-[var(--border)] bg-[var(--surface)] px-4 py-4 space-y-2 overflow-hidden"
             >
               {links.map((link) => (
-                <Link
+                <a
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`block px-3 py-2 rounded-md text-xs font-medium transition-colors ${
-                    location === link.href
-                      ? 'bg-accent-light text-accent font-semibold'
-                      : 'text-app-ink-secondary hover:text-app-ink hover:bg-app-surface-subtle'
-                  }`}
+                  className="block px-3 py-2 rounded-md text-sm font-medium text-[var(--text-soft)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]"
                 >
                   {link.label}
-                </Link>
+                </a>
               ))}
-
-              <div className="pt-2 border-t border-app-border flex items-center justify-between gap-2">
-                {!isAuthenticated ? (
-                  <>
-                    <Link
-                      href="/signin"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex-1 text-center py-2 text-xs font-medium text-app-ink-secondary hover:text-app-ink"
-                    >
-                      Sign In
-                    </Link>
-                    <Link href="/signup" onClick={() => setMobileMenuOpen(false)} className="flex-1">
-                      <Button variant="primary" size="sm" className="w-full">
-                        Get Started
-                      </Button>
-                    </Link>
-                  </>
-                ) : (
-                  <Link href="/app" onClick={() => setMobileMenuOpen(false)} className="w-full">
-                    <Button variant="primary" size="sm" className="w-full">
-                      Go to Dashboard &rarr;
-                    </Button>
-                  </Link>
-                )}
+              <div className="pt-2 border-t border-[var(--border)] flex gap-2">
+                <Link href="/signin" onClick={() => setMobileMenuOpen(false)} className="flex-1 text-center py-2 text-sm text-[var(--text)]">
+                  Sign in
+                </Link>
+                <Link href="/signup" onClick={() => setMobileMenuOpen(false)} className="flex-1">
+                  <button className="w-full py-2 rounded-lg text-sm bg-[var(--cta)] text-[var(--cta-fg)] border border-[var(--cta-border)] font-semibold shadow-1">
+                    Try free
+                  </button>
+                </Link>
               </div>
-            </motion.nav>
+            </motion.div>
           )}
         </AnimatePresence>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      {/* Main Content Area */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-14 relative z-10">
         {children}
       </main>
 
-      {/* Editorial Footer */}
-      <footer className="border-t border-app-border bg-app-surface py-12 px-4 sm:px-6 text-xs text-app-ink-secondary">
+      {/* Human-Centered Editorial Footer */}
+      <footer className="border-t border-[var(--border)] bg-[var(--surface)] py-12 px-4 sm:px-6 text-sm text-[var(--text-soft)] transition-colors duration-150 relative z-10">
         <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-          <div className="space-y-2 md:col-span-1">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded bg-accent flex items-center justify-center text-white font-bold text-xs">
-                S
-              </div>
-              <span className="font-semibold text-app-ink text-sm">Self Library</span>
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-2 cursor-pointer" onDoubleClick={() => window.location.reload()} title="Double-click to refresh">
+              <LogoMark size={24} onDoubleClick={() => window.location.reload()} />
+              <span className="wordmark text-base">
+                Self <b>Library</b>
+              </span>
             </div>
-            <p className="text-xs text-app-ink-tertiary leading-relaxed">
-              Personal AI study library. Upload once, ask questions in your mother tongue, grounded strictly in your own notes.
+            <p className="text-xs leading-relaxed text-[var(--text-soft)]">
+              A private AI study companion where answers come exclusively from your uploaded notes, in the language you study in.
             </p>
           </div>
 
           <div>
-            <h5 className="font-semibold text-app-ink text-xs uppercase tracking-wider mb-3">Product</h5>
-            <ul className="space-y-2">
-              <li><Link href="/features" className="hover:text-app-ink">Grounded Q&amp;A</Link></li>
-              <li><Link href="/features" className="hover:text-app-ink">Mock Test Engine</Link></li>
-              <li><Link href="/features" className="hover:text-app-ink">Multilingual Indic Support</Link></li>
-              <li><Link href="/pricing" className="hover:text-app-ink">Pricing &amp; Plans</Link></li>
+            <h5 className="font-semibold text-[var(--text)] text-xs uppercase tracking-wider mb-3">Study</h5>
+            <ul className="space-y-2 text-xs">
+              <li><a href="#how-it-works" className="hover:text-[var(--text)]">How it works</a></li>
+              <li><a href="#languages" className="hover:text-[var(--text)]">Languages (Hinglish, Marathi...)</a></li>
+              <li><a href="#mock-tests" className="hover:text-[var(--text)]">Mock Tests</a></li>
+              <li><Link href="/pricing" className="hover:text-[var(--text)]">Free &amp; Pro Plans</Link></li>
             </ul>
           </div>
 
           <div>
-            <h5 className="font-semibold text-app-ink text-xs uppercase tracking-wider mb-3">Trust &amp; Privacy</h5>
-            <ul className="space-y-2">
-              <li><Link href="/privacy" className="hover:text-app-ink">Zero Hallucination Policy</Link></li>
-              <li><Link href="/privacy" className="hover:text-app-ink">No Model Training on Notes</Link></li>
-              <li><Link href="/privacy" className="hover:text-app-ink">India DPDP Act 2023</Link></li>
-              <li><Link href="/privacy" className="hover:text-app-ink">Instant Data Deletion</Link></li>
+            <h5 className="font-semibold text-[var(--text)] text-xs uppercase tracking-wider mb-3">Trust</h5>
+            <ul className="space-y-2 text-xs">
+              <li><Link href="/privacy" className="hover:text-[var(--text)]">Your Notes Stay Private</Link></li>
+              <li><Link href="/privacy" className="hover:text-[var(--text)]">Never Used to Train AI</Link></li>
+              <li><Link href="/privacy" className="hover:text-[var(--text)]">India DPDP Act 2023</Link></li>
+              <li><Link href="/privacy" className="hover:text-[var(--text)]">Delete Notes Anytime</Link></li>
             </ul>
           </div>
 
           <div>
-            <h5 className="font-semibold text-app-ink text-xs uppercase tracking-wider mb-3">Philosophy</h5>
-            <p className="text-xs text-app-ink-tertiary italic font-serif">
+            <h5 className="font-semibold text-[var(--text)] text-xs uppercase tracking-wider mb-3">Promise</h5>
+            <p className="text-xs italic font-serif text-[var(--text)] leading-relaxed">
               &ldquo;Meri notes, meri language, sirf mere notes se jawab.&rdquo;
             </p>
-            <div className="mt-3 flex items-center gap-1.5 text-study-success font-medium">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Strict Mode by Default</span>
+            <div className="mt-3 flex items-center gap-1.5 text-xs text-[var(--primary)] font-medium">
+              <Shield className="w-3.5 h-3.5" />
+              <span>Strict mode enabled by default</span>
             </div>
           </div>
         </div>
 
-        <div className="max-w-6xl mx-auto pt-6 border-t border-app-border flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-app-ink-tertiary">
-          <div>&copy; 2026 Self Library. Built for college &amp; regional students across India.</div>
+        <div className="max-w-6xl mx-auto pt-6 border-t border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[var(--text-soft)]">
+          <div>&copy; 2026 Self Library. Built with care for students across India.</div>
           <div className="flex gap-4">
-            <Link href="/privacy" className="hover:text-app-ink">Privacy Policy</Link>
-            <Link href="/about" className="hover:text-app-ink">Architecture &amp; Team</Link>
+            <Link href="/privacy" className="hover:text-[var(--text)]">Privacy Policy</Link>
+            <Link href="/about" className="hover:text-[var(--text)]">About Self Library</Link>
           </div>
         </div>
       </footer>

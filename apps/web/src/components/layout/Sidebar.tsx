@@ -9,11 +9,10 @@ import {
   TrendingUp,
   Settings,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useAuth } from '../../context/AuthContext';
-import { Badge } from '../ui/Badge';
+import { LogoMark } from '../shared/LogoMark';
 
 interface NavItem {
   href: string;
@@ -25,6 +24,7 @@ interface NavItem {
 export const Sidebar: React.FC<{ onCloseMobile?: () => void }> = ({ onCloseMobile }) => {
   const [location] = useLocation();
   const { user } = useAuth();
+  const isAdmin = user?.email?.toLowerCase() === 'descatelaptop@gmail.com';
 
   const navItems: NavItem[] = [
     {
@@ -63,28 +63,44 @@ export const Sidebar: React.FC<{ onCloseMobile?: () => void }> = ({ onCloseMobil
       label: 'Settings',
       icon: <Settings className="w-4 h-4" />,
     },
+    ...(isAdmin
+      ? [
+          {
+            href: '/admin',
+            label: 'Admin Console',
+            icon: <ShieldCheck className="w-4 h-4 text-emerald-500" />,
+            badge: 'Admin',
+          },
+        ]
+      : []),
   ];
 
   return (
-    <aside className="w-64 h-full bg-mocha-800 border-r border-champagne/15 flex flex-col justify-between select-none transition-colors duration-300">
+    <aside className="w-64 h-full bg-[var(--sidebar)] border-r border-[var(--border)] flex flex-col justify-between select-none transition-colors duration-150">
       <div className="p-4 space-y-6">
-        {/* Brand Header */}
-        <Link href="/app" onClick={onCloseMobile} className="flex items-center gap-2.5 px-2">
-          <div className="w-7 h-7 rounded-md bg-gradient-to-br from-emerald-400 to-rose-500 flex items-center justify-center text-white font-bold text-sm shadow-[0_0_12px_rgba(16,185,129,0.3)]">
-            S
-          </div>
+        {/* Brand Header as defined in DESIGN.md #3 — double-click to refresh */}
+        <Link
+          href="/app"
+          onClick={onCloseMobile}
+          className="flex items-center gap-2.5 px-2 group"
+          onDoubleClick={(e) => {
+            e.preventDefault();
+            window.location.reload();
+          }}
+        >
+          <LogoMark size={32} onDoubleClick={() => window.location.reload()} />
           <div>
-            <h1 className="text-sm font-semibold text-app-ink tracking-tight leading-none font-serif">
-              Self Library
-            </h1>
-            <span className="text-[10px] text-app-ink-tertiary block mt-0.5 font-sans">
-              AI Study Companion
+            <span className="wordmark text-base">
+              Self <b>Library</b>
+            </span>
+            <span className="text-[11px] text-[var(--text-soft)] block font-sans">
+              Apne notes, apni bhasha
             </span>
           </div>
         </Link>
 
-        {/* Navigation Items */}
-        <nav className="space-y-0.5">
+        {/* Navigation Items (DESIGN.md #6: active item: --primary-soft, 3px --primary left bar) */}
+        <nav className="space-y-1">
           {navItems.map((item) => {
             const isActive =
               item.href === '/app'
@@ -97,20 +113,20 @@ export const Sidebar: React.FC<{ onCloseMobile?: () => void }> = ({ onCloseMobil
                 href={item.href}
                 onClick={onCloseMobile}
                 className={cn(
-                  'flex items-center justify-between px-3 py-2 rounded-md text-xs font-medium transition-colors',
+                  'flex items-center justify-between px-3 py-2 text-xs font-medium transition-all duration-150 cursor-pointer',
                   isActive
-                    ? 'bg-champagne/15 text-champagne font-semibold border-l-2 border-champagne shadow-sm'
-                    : 'text-app-ink-secondary hover:text-app-ink hover:bg-mocha-700/40'
+                    ? 'bg-[var(--primary-soft)] text-[var(--text)] font-semibold border-l-[3px] border-l-[var(--primary)] rounded-r-lg pl-2.5'
+                    : 'text-[var(--text-soft)] hover:text-[var(--text)] hover:bg-[var(--surface-3)] rounded-lg'
                 )}
               >
                 <div className="flex items-center gap-2.5">
-                  <span className={cn(isActive ? 'text-champagne' : 'text-app-ink-tertiary')}>
+                  <span className={cn('shrink-0', isActive ? 'text-[var(--primary)]' : 'text-[var(--text-soft)]')}>
                     {item.icon}
                   </span>
                   <span>{item.label}</span>
                 </div>
                 {item.badge && (
-                  <span className="px-1.5 py-0.5 text-[10px] font-mono rounded bg-amber/20 text-amber-300 border border-amber/30">
+                  <span className="px-1.5 py-0.5 text-[10px] font-mono rounded bg-[var(--highlight-soft)] text-[var(--text)] border border-[var(--border)]">
                     {item.badge}
                   </span>
                 )}
@@ -121,31 +137,30 @@ export const Sidebar: React.FC<{ onCloseMobile?: () => void }> = ({ onCloseMobil
       </div>
 
       {/* Footer Info / Plan Card */}
-      <div className="p-4 border-t border-champagne/15 space-y-3">
-        <div className="p-3 rounded-lg bg-mocha-900/70 border border-champagne/15 text-xs space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] font-medium text-app-ink">
+      <div className="p-4 border-t border-[var(--border)] space-y-3">
+        <div className="p-3 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs space-y-2 shadow-1">
+          <div className="flex items-center justify-between text-[11px] font-medium text-[var(--text)]">
             <span>Free Student Plan</span>
-            <span className="text-app-ink-tertiary font-mono">11.6 MB / 100 MB</span>
+            <span className="text-[var(--text-soft)] font-mono">11.6 MB / 100 MB</span>
           </div>
-          <div className="w-full bg-mocha-700/60 h-1.5 rounded-full overflow-hidden">
-            <div className="bg-gradient-to-r from-emerald-400 to-rose-500 h-full w-[11%]" />
+          <div className="w-full bg-[var(--surface-3)] h-1.5 rounded-full overflow-hidden">
+            <div className="bg-[var(--primary)] h-full w-[11%]" />
           </div>
-          <div className="flex items-center justify-between text-[10px] text-app-ink-tertiary pt-0.5">
+          <div className="flex items-center justify-between text-[10px] text-[var(--text-soft)] pt-0.5">
             <span>Strict Zero-Hallucination</span>
-            <span className="text-emerald-400 font-medium flex items-center gap-0.5">
-              <ShieldCheck className="w-3 h-3 text-emerald-400" /> Grounded
+            <span className="text-[var(--primary)] font-medium flex items-center gap-0.5">
+              <ShieldCheck className="w-3.5 h-3.5" /> Grounded
             </span>
           </div>
         </div>
 
-        <div className="flex items-center justify-between px-1 text-[11px] text-app-ink-tertiary">
+        <div className="flex items-center justify-between px-1 text-[11px] text-[var(--text-soft)]">
           <span>Self Library v0.1</span>
-          <Link href="/privacy" className="hover:text-champagne transition-colors">
-            Privacy &amp; DPDP
+          <Link href="/privacy" className="hover:text-[var(--text)] transition-colors">
+            Privacy Policy
           </Link>
         </div>
       </div>
     </aside>
   );
 };
-

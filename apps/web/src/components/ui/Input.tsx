@@ -17,7 +17,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-xs font-medium text-app-ink tracking-tight"
+            className="block text-xs font-medium text-[var(--text)] tracking-tight"
           >
             {label}
           </label>
@@ -25,7 +25,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
 
         <div className="relative flex items-center">
           {leftIcon && (
-            <div className="absolute left-3 text-app-ink-tertiary pointer-events-none flex items-center">
+            <div className="absolute left-3 text-[var(--text-faint)] pointer-events-none flex items-center">
               {leftIcon}
             </div>
           )}
@@ -33,10 +33,10 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             id={inputId}
             ref={ref}
             className={cn(
-              'w-full px-3 py-2 text-sm rounded-md bg-app-surface text-app-ink border border-app-border',
-              'placeholder:text-app-ink-muted focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all',
+              'w-full px-3 py-2 text-sm rounded-md bg-[var(--surface)] text-[var(--text)] border border-[var(--border-strong)]',
+              'placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--ring)] transition-all',
               leftIcon && 'pl-9',
-              error && 'border-study-error focus:border-study-error focus:ring-study-error',
+              error && 'border-[var(--danger)] focus:border-[var(--danger)] focus:ring-[var(--danger)]',
               className
             )}
             {...props}
@@ -44,9 +44,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         </div>
 
         {error ? (
-          <p className="text-xs text-study-error">{error}</p>
+          <p className="text-xs text-[var(--danger)]">{error}</p>
         ) : helperText ? (
-          <p className="text-xs text-app-ink-tertiary">{helperText}</p>
+          <p className="text-xs text-[var(--text-faint)]">{helperText}</p>
         ) : null}
       </div>
     );
@@ -54,4 +54,3 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
 );
 
 Input.displayName = 'Input';
-

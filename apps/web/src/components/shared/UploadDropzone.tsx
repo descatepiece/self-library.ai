@@ -81,8 +81,8 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
         className={cn(
           'p-8 rounded-xl border-2 border-dashed transition-all cursor-pointer flex flex-col items-center justify-center text-center',
           isDragOver
-            ? 'border-champagne bg-champagne/15 shadow-[0_0_20px_rgba(244,217,160,0.15)]'
-            : 'border-champagne/25 bg-mocha-900/60 hover:bg-mocha-800/80 hover:border-champagne/45',
+            ? 'border-[var(--primary)] bg-[var(--surface-2)] shadow-2'
+            : 'border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-2)] hover:border-[var(--border-strong)]',
           isUploading && 'opacity-60 cursor-not-allowed'
         )}
       >
@@ -96,18 +96,18 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
           disabled={isUploading}
         />
 
-        <div className="w-10 h-10 rounded-full bg-champagne/15 text-champagne border border-champagne/30 flex items-center justify-center mb-3 shadow-subtle">
-          <UploadCloud className="w-5 h-5" />
+        <div className="w-10 h-10 rounded-full bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)] flex items-center justify-center mb-3 shadow-1">
+          <UploadCloud className="w-5 h-5 text-[var(--primary)]" />
         </div>
 
-        <h4 className="text-sm font-semibold text-app-ink mb-1 font-serif">
+        <h4 className="text-sm font-semibold text-[var(--text)] mb-1 font-serif">
           Upload your notes
         </h4>
-        <p className="text-xs text-app-ink-secondary max-w-sm mb-3">
+        <p className="text-xs text-[var(--text-soft)] max-w-sm mb-3">
           Drag &amp; drop PDFs, PPT slides, lecture handouts, or scanned handwritten notes.
         </p>
 
-        <div className="text-[11px] font-mono text-app-ink-tertiary">
+        <div className="text-[11px] font-mono text-[var(--text-soft)]">
           PDF, PPTX, DOCX, TXT, Images • Max 20 MB per file
         </div>
       </div>

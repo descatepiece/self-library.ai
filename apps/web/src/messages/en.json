@@ -1,0 +1,104 @@
+{
+  "empty": {
+    "libraries_title": "No study libraries yet",
+    "libraries_desc": "Create your first library and upload your study notes to get started.",
+    "libraries_action": "Create Library",
+    "files_title": "Drop your notes here, we'll handle the rest",
+    "files_desc": "Upload PDF, PPT, DOCX, or images up to 20 MB.",
+    "files_action": "Upload Notes",
+    "chats_prompt_1": "What are the core formulas in this unit?",
+    "chats_prompt_2": "Summarize the primary mechanism in 3 key points",
+    "chats_prompt_3": "Which definition is most commonly tested in exams?",
+    "chats_guarantee": "Answers are verified strictly from your uploaded notes",
+    "tests_title": "No mock tests generated yet",
+    "tests_desc": "Generate practice questions directly from your syllabus notes to gauge exam readiness.",
+    "tests_action": "Generate Mock Test",
+    "tests_need_notes": "Upload some study notes first so questions can be extracted.",
+    "notes_title": "Your Notes Studio is empty",
+    "notes_desc": "Synthesize concise summaries and formula cheat sheets from your uploaded files.",
+    "notes_action": "Generate Study Notes",
+    "weak_topics_clean": "Great work! No weak topics have been identified yet."
+  },
+  "loading": {
+    "reading_notes": "Reading your study notes...",
+    "generating_questions": "Crafting verified practice questions...",
+    "checking_answers": "Cross-referencing answers with note passages...",
+    "submitting": "Submitting...",
+    "uploading": "Uploading...",
+    "scanning": "Scanning (ClamAV security verification)...",
+    "processing": "Reading your notes...",
+    "ready": "Ready"
+  },
+  "error": {
+    "generic_title": "Something went wrong",
+    "generic_desc": "This was an issue on our end, not your fault. Your drafts and notes are safe.",
+    "retry": "Try Again",
+    "go_dashboard": "Go to Dashboard",
+    "chat_failed": "Unable to complete the answer. Your notes are safe.",
+    "chat_retry": "Retry Answer",
+    "edit_question": "Edit Question",
+    "page_crashed_title": "Page could not be loaded",
+    "page_crashed_desc": "A temporary glitch occurred. Reload the page to continue right where you were.",
+    "reload": "Reload Page",
+    "not_found_title": "Page not found",
+    "not_found_desc": "The link you followed may be broken or you do not have permission to view it.",
+    "rate_limited_title": "Please slow down a moment",
+    "rate_limited_desc": "Too many requests in a short window. You can ask again in a moment.",
+    "service_busy_title": "High server activity",
+    "service_busy_desc": "The server is currently experiencing heavy load. The system will automatically retry."
+  },
+  "offline": {
+    "banner": "You are offline. Your drafts and work are securely preserved.",
+    "reconnected": "Back online! You can resume sending queries now.",
+    "card_title": "Check your internet connection",
+    "card_desc": "Your device appears disconnected. The screen will refresh once your network returns.",
+    "retry": "Check Connection"
+  },
+  "slow_network": {
+    "hint": "Network connection is slow, this might take a few moments...",
+    "banner": "Slow network detected. Processing larger documents may require additional time.",
+    "timeout_action": "Cancel or Retry"
+  },
+  "no_result": {
+    "search_title": "No results found",
+    "search_desc": "No notes or citations match your current query.",
+    "clear_filters": "Clear Filters",
+    "not_in_notes_title": "Not found in your notes",
+    "not_in_notes_desc": "Strict Mode is active. Self Library only provides answers verified in your own uploaded materials and does not speculate.",
+    "switch_scope": "Check Another Document",
+    "extended_mode": "Search Outside Notes (Extended)",
+    "rephrase": "Rephrase Question",
+    "not_enough_notes": "Not enough note content exists for this topic yet. Upload additional pages."
+  },
+  "permission": {
+    "denied_title": "Access restricted",
+    "denied_desc": "Your account does not have permission to view this resource.",
+    "quota_title": "Daily free query quota reached",
+    "quota_desc": "You have utilized your free questions for today. Your quota resets tomorrow morning.",
+    "upgrade_pro": "Explore Pro Plan",
+    "tomorrow": "Return Tomorrow"
+  },
+  "session": {
+    "expired_title": "Session expired",
+    "expired_desc": "Your security session has ended. Sign in again to pick up exactly where you left off.",
+    "login_again": "Sign In Again",
+    "logout": "Sign Out",
+    "restored": "Welcome back! Your drafts have been restored."
+  },
+  "validation": {
+    "required": "This field is required.",
+    "email": "Please enter a valid email address.",
+    "password_min": "Password must be at least 8 characters.",
+    "name_length": "Name must be between 1 and 120 characters.",
+    "file_type": "Unsupported format. Please upload PDF, PPT, DOCX, or images.",
+    "file_size": "File exceeds 20 MB limit. Please select a smaller file."
+  },
+  "success": {
+    "notes_uploaded": "Study notes uploaded and verified successfully.",
+    "library_created": "Study library created successfully.",
+    "test_submitted": "Practice test submitted. Review diagnostics below.",
+    "saved": "Changes saved.",
+    "undo": "Undo"
+  }
+}
+

@@ -5,22 +5,46 @@ export default {
   theme: {
     extend: {
       colors: {
+        bg: 'var(--bg)',
+        surface: 'var(--surface)',
+        sidebar: 'var(--sidebar)',
+        text: 'var(--text)',
+        soft: 'var(--text-soft)',
+        border: 'var(--border)',
+        primary: {
+          DEFAULT: 'var(--primary)',
+          fg: 'var(--primary-fg)',
+        },
+        paper: {
+          bg: 'var(--bg)',
+          surface: 'var(--surface)',
+          'surface-2': 'var(--surface-2)',
+          text: 'var(--text)',
+          'text-soft': 'var(--text-soft)',
+          primary: 'var(--primary)',
+          'primary-fg': 'var(--primary-fg)',
+          accent: 'var(--accent)',
+          'accent-text': 'var(--accent-text)',
+          highlight: 'var(--highlight)',
+          border: 'var(--border)',
+          ring: 'var(--ring)',
+        },
         // =========================================================================
-        // A. PUBLIC LANDING PAGE PALETTE (Charcoal Black, Forest Green, Crimson Red)
+        // A. PUBLIC LANDING PAGE PALETTE (Watermelon UI: Deep Obsidian, Emerald, Ruby)
         // =========================================================================
         public: {
-          base: '#171717',             // Primary background charcoal
-          forest: '#06110C',           // Deep atmospheric forest green
-          'forest-depth': '#0B1C14',   // Secondary forest depth tone
-          'forest-light': '#132E22',
-          crimson: '#A31C1B',          // Main public action accent
-          'crimson-hover': '#881615',
-          'crimson-light': 'rgba(163, 28, 27, 0.16)',
-          'crimson-border': 'rgba(163, 28, 27, 0.35)',
-          'crimson-glow': 'rgba(163, 28, 27, 0.28)',
-          surface: '#1E1E1E',
-          'surface-subtle': '#252525',
-          'surface-muted': '#2E2E2E',
+          base: '#08090A',             // Deep Obsidian Slate Canvas
+          forest: '#050709',
+          'forest-depth': '#0B0E13',
+          'forest-light': '#121720',
+          crimson: '#E11D48',          // Watermelon Ruby
+          'crimson-hover': '#BE123C',
+          'crimson-light': 'rgba(225, 29, 72, 0.16)',
+          'crimson-border': 'rgba(225, 29, 72, 0.35)',
+          'crimson-glow': 'rgba(225, 29, 72, 0.28)',
+          surface: '#0E1015',          // Obsidian Studio Card
+          'surface-subtle': '#141820',
+          'surface-muted': '#1D222D',
           border: 'rgba(255, 255, 255, 0.08)',
         },
 
@@ -117,28 +141,26 @@ export default {
         },
       },
       backgroundImage: {
-        // Required Gradients
-        'champagne-amber': 'linear-gradient(135deg, #F4D9A0 0%, #C8792C 100%)',
-        'mocha-depth': 'linear-gradient(135deg, #17120E 0%, #5B4632 100%)',
-        'forest-depth': 'radial-gradient(circle at 50% 0%, #06110C 0%, #171717 65%, #0E0E0E 100%)',
-        'card-mocha': 'linear-gradient(180deg, rgba(91, 70, 50, 0.22) 0%, rgba(33, 26, 20, 0.85) 100%)',
-        'public-card': 'linear-gradient(180deg, rgba(30, 30, 30, 0.85) 0%, rgba(23, 23, 23, 0.95) 100%)',
-        'brand-gradient': 'linear-gradient(135deg, #F4D9A0 0%, #C8792C 100%)',
+        'brand-gradient': 'linear-gradient(135deg, #10B981 0%, #E11D48 100%)',
+        'forest-depth': 'radial-gradient(circle at 50% 0%, #0D131A 0%, #08090A 65%, #040506 100%)',
+        'public-card': 'linear-gradient(180deg, rgba(14, 16, 21, 0.85) 0%, rgba(8, 9, 10, 0.95) 100%)',
       },
       boxShadow: {
-        subtle: '0 1px 2px 0 rgba(0, 0, 0, 0.35)',
-        card: '0 4px 20px -2px rgba(0, 0, 0, 0.5), 0 0 1px 1px rgba(244, 217, 160, 0.08)',
-        popover: '0 10px 30px -5px rgba(0, 0, 0, 0.6), 0 0 20px 0 rgba(200, 121, 44, 0.12)',
-        modal: '0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 40px 0 rgba(244, 217, 160, 0.12)',
-        'amber-glow': '0 0 25px -4px rgba(200, 121, 44, 0.22)',
-        'champagne-glow': '0 0 25px -4px rgba(244, 217, 160, 0.25)',
-        'crimson-glow': '0 0 25px -4px rgba(163, 28, 27, 0.35)',
+        subtle: '0 1px 2px 0 rgba(0, 0, 0, 0.45)',
+        card: '0 4px 20px -2px rgba(0, 0, 0, 0.6), 0 0 1px 1px rgba(255, 255, 255, 0.06)',
+        popover: '0 10px 30px -5px rgba(0, 0, 0, 0.7), 0 0 20px 0 rgba(16, 185, 129, 0.12)',
+        modal: '0 25px 50px -12px rgba(0, 0, 0, 0.9), 0 0 40px 0 rgba(16, 185, 129, 0.15)',
+        'emerald-glow': '0 0 25px -4px rgba(16, 185, 129, 0.28)',
+        'crimson-glow': '0 0 25px -4px rgba(225, 29, 72, 0.32)',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        serif: ['Newsreader', 'Playfair Display', 'Cinzel', 'Georgia', 'serif'],
+        fraunces: ['Fraunces', 'Georgia', 'serif'],
+        handwriting: ['Caveat', 'Kalam', 'cursive'],
+        serif: ['Fraunces', 'Newsreader', 'Georgia', 'serif'],
         mono: ['JetBrains Mono', 'Fira Code', 'Consolas', 'monospace'],
-        indic: ['Noto Sans Devanagari', 'Noto Sans Kannada', 'sans-serif'],
+        devanagari: ['Noto Sans Devanagari', 'sans-serif'],
+        kannada: ['Noto Sans Kannada', 'sans-serif'],
       },
     },
   },

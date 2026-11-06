@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Self Library logo</title>
+  <desc id="desc">An elegant open book with burgundy and cream pages, a dusty rose orbital sweep, and a cream sparkle.</desc>
+  <defs>
+    <linearGradient id="cream" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF4E9"/><stop offset="1" stop-color="#D8C4AC"/></linearGradient>
+    <linearGradient id="rose" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D7B0AA"/><stop offset="1" stop-color="#A85B68"/></linearGradient>
+    <linearGradient id="burgundy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6B1A29"/><stop offset="1" stop-color="#32080E"/></linearGradient>
+  </defs>
+  <!-- orbital stroke behind the book -->
+  <path d="M57 365C104 294 147 239 229 193C290 159 350 163 390 185C357 235 316 278 260 322C190 377 112 414 70 391C54 382 50 373 57 365Z" fill="none" stroke="url(#rose)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M375 184l15 1-7 13" fill="none" stroke="#F4D8CC" stroke-width="4" stroke-linecap="round"/>
+  <!-- rear pages -->
+  <path d="M250 194C218 162 173 139 132 153C116 159 108 173 108 194V318C108 332 117 343 132 347L250 394Z" fill="url(#burgundy)" stroke="#A85B68" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M262 194C294 162 339 139 380 153C396 159 404 173 404 194V318C404 332 395 343 380 347L262 394Z" fill="url(#cream)" stroke="#F7E8DB" stroke-width="5" stroke-linejoin="round"/>
+  <!-- inner page folds -->
+  <path d="M250 201C218 174 176 157 145 169C134 173 129 183 129 198V307L250 354Z" fill="#4D0E13" stroke="#C8A49F" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M262 201C294 174 336 157 367 169C378 173 383 183 383 198V307L262 354Z" fill="#EEE4DA" stroke="#D8C4AC" stroke-width="4" stroke-linejoin="round"/>
+  <!-- page insets -->
+  <path d="M151 207L214 235V271L151 246Z" fill="#7D2637" stroke="#C8A49F" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M362 207L299 235V271L362 246Z" fill="#F8EEE4" stroke="#D8C4AC" stroke-width="4" stroke-linejoin="round"/>
+  <!-- central binding, gives the open-book mark its distinctive silhouette -->
+  <path d="M250 190C250 179 255 173 261 173C268 173 272 181 272 192V382C272 397 264 409 256 414C248 409 240 397 240 382V192C240 181 244 173 251 173" fill="url(#cream)" stroke="#FFF4E9" stroke-width="4" stroke-linejoin="round"/>
+  <!-- sparkle -->
+  <path d="M190 82C196 106 205 115 230 121C205 127 196 136 190 160C184 136 175 127 150 121C175 115 184 106 190 82Z" fill="#EEE4DA"/>
+  <circle cx="391" cy="185" r="5" fill="#FFF4E9"/>
+</svg>

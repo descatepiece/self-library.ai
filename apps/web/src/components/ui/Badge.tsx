@@ -19,11 +19,11 @@ export const Badge: React.FC<BadgeProps> = ({
   className,
 }) => {
   const variantStyles = {
-    neutral: 'bg-app-surface-muted text-app-ink-secondary border-app-border',
-    accent: 'bg-accent-light text-accent border-accent-border',
-    success: 'bg-study-success-bg text-study-success border-study-success-border',
-    warning: 'bg-study-warning-bg text-study-warning border-study-warning-border',
-    error: 'bg-study-error-bg text-study-error border-study-error-border',
+    neutral: 'bg-[var(--surface-2)] text-[var(--text-soft)] border-[var(--border)]',
+    accent: 'bg-[var(--surface-2)] text-[var(--text)] border-[var(--border-strong)]',
+    success: 'bg-[var(--success-soft)] text-[var(--success)] border-[var(--success)]/30',
+    warning: 'bg-[var(--warning-soft)] text-[var(--warning)] border-[var(--warning)]/30',
+    error: 'bg-[var(--danger-soft)] text-[var(--danger)] border-[var(--danger)]/30',
   };
 
   const sizeStyles = {

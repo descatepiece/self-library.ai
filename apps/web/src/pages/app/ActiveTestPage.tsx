@@ -66,7 +66,7 @@ export const ActiveTestPage: React.FC = () => {
 
   if (!test) {
     return (
-      <div className="p-8 text-center text-xs text-app-ink-secondary">
+      <div className="p-8 text-center text-xs text-[var(--text-soft)]">
         Loading test questions...
       </div>
     );
@@ -138,10 +138,10 @@ export const ActiveTestPage: React.FC = () => {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Top Test Control Bar */}
-      <div className="p-4 rounded-xl bg-app-surface border border-app-border flex items-center justify-between gap-4 shadow-subtle">
+      <div className="p-4 rounded-xl bg-[var(--surface)] border border-[var(--border)] flex items-center justify-between gap-4 shadow-1">
         <div>
-          <h2 className="text-sm font-semibold text-app-ink line-clamp-1">{test.title}</h2>
-          <span className="text-xs text-app-ink-secondary font-mono">
+          <h2 className="text-sm font-semibold text-[var(--text)] line-clamp-1">{test.title}</h2>
+          <span className="text-xs text-[var(--text-soft)] font-mono">
             {test.libraryName} &bull; {answeredCount} of {totalQuestions} answered
           </span>
         </div>
@@ -152,8 +152,8 @@ export const ActiveTestPage: React.FC = () => {
               className={cn(
                 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-mono text-xs font-semibold',
                 secondsRemaining < 60
-                  ? 'bg-study-error-bg text-study-error border-study-error-border animate-pulse'
-                  : 'bg-app-surface-muted text-app-ink border-app-border'
+                  ? 'bg-[var(--danger-soft)] text-[var(--danger)] border-[var(--danger)]/30 animate-pulse'
+                  : 'bg-[var(--surface-2)] text-[var(--text)] border-[var(--border)]'
               )}
             >
               <Clock className="w-3.5 h-3.5" />
@@ -172,8 +172,8 @@ export const ActiveTestPage: React.FC = () => {
       </div>
 
       {/* Question Navigation Matrix */}
-      <div className="p-3 rounded-lg bg-app-surface border border-app-border flex items-center gap-1.5 overflow-x-auto">
-        <span className="text-[11px] font-mono text-app-ink-tertiary mr-2 shrink-0">
+      <div className="p-3 rounded-lg bg-[var(--surface)] border border-[var(--border)] flex items-center gap-1.5 overflow-x-auto shadow-1">
+        <span className="text-[11px] font-mono text-[var(--text-soft)] mr-2 shrink-0">
           Jump to:
         </span>
         {test.questions.map((q, idx) => {
@@ -188,17 +188,17 @@ export const ActiveTestPage: React.FC = () => {
               className={cn(
                 'w-8 h-8 rounded text-xs font-mono font-medium transition-colors shrink-0 flex items-center justify-center relative cursor-pointer',
                 isCurrent
-                  ? 'ring-2 ring-accent bg-accent text-white font-bold'
+                  ? 'ring-2 ring-[var(--primary)] bg-[var(--primary)] text-[var(--primary-fg)] font-bold'
                   : isMarked
-                  ? 'bg-study-warning-bg text-study-warning border border-study-warning-border'
+                  ? 'bg-[var(--warning-soft)] text-[var(--warning)] border border-[var(--warning)]/40 font-semibold'
                   : isAnswered
-                  ? 'bg-accent-light text-accent border border-accent-border'
-                  : 'bg-app-surface-muted text-app-ink-secondary border border-app-border hover:bg-app-border'
+                  ? 'bg-[var(--surface-2)] text-[var(--text)] border border-[var(--primary)] font-semibold'
+                  : 'bg-[var(--surface-2)] text-[var(--text-soft)] border border-[var(--border)] hover:bg-[var(--surface-3)] hover:text-[var(--text)]'
               )}
             >
               {idx + 1}
               {isMarked && (
-                <span className="w-1.5 h-1.5 rounded-full bg-study-warning absolute top-0.5 right-0.5" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--warning)] absolute top-0.5 right-0.5" />
               )}
             </button>
           );
@@ -206,13 +206,13 @@ export const ActiveTestPage: React.FC = () => {
       </div>
 
       {/* Main Question Card */}
-      <div className="p-6 sm:p-8 rounded-xl bg-app-surface border border-app-border shadow-card space-y-6">
-        <div className="flex items-center justify-between border-b border-app-border pb-3">
+      <div className="p-6 sm:p-8 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-1 space-y-6">
+        <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-mono font-bold text-accent bg-accent-light px-2.5 py-0.5 rounded">
+            <span className="text-xs font-mono font-bold text-[var(--primary-fg)] bg-[var(--primary)] px-2.5 py-0.5 rounded">
               Question {currentIdx + 1} of {totalQuestions}
             </span>
-            <span className="text-xs text-app-ink-secondary font-mono">&bull; {currentQ.topic}</span>
+            <span className="text-xs text-[var(--text-soft)] font-mono">&bull; {currentQ.topic}</span>
           </div>
 
           <button
@@ -220,8 +220,8 @@ export const ActiveTestPage: React.FC = () => {
             className={cn(
               'flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium border transition-colors cursor-pointer',
               markedForReview[currentQ.id]
-                ? 'bg-study-warning-bg text-study-warning border-study-warning-border'
-                : 'bg-app-surface-muted text-app-ink-secondary border-app-border hover:text-app-ink'
+                ? 'bg-[var(--warning-soft)] text-[var(--warning)] border-[var(--warning)]/40'
+                : 'bg-[var(--surface-2)] text-[var(--text-soft)] border-[var(--border)] hover:text-[var(--text)]'
             )}
           >
             <Bookmark className="w-3.5 h-3.5" />
@@ -230,7 +230,7 @@ export const ActiveTestPage: React.FC = () => {
         </div>
 
         {/* Question Text */}
-        <h3 className="text-base sm:text-lg font-medium text-app-ink leading-relaxed">
+        <h3 className="text-base sm:text-lg font-medium text-[var(--text)] leading-relaxed">
           {currentQ.question}
         </h3>
 
@@ -247,20 +247,20 @@ export const ActiveTestPage: React.FC = () => {
                 className={cn(
                   'w-full p-4 rounded-xl border text-left text-xs sm:text-sm transition-all flex items-center justify-between cursor-pointer',
                   isSelected
-                    ? 'bg-accent-light text-app-ink border-accent font-medium shadow-subtle ring-1 ring-accent'
-                    : 'bg-app-bg text-app-ink border-app-border hover:bg-app-surface-subtle hover:border-app-border-strong'
+                    ? 'bg-[var(--surface-2)] text-[var(--text)] border-[var(--primary)] font-semibold shadow-1 ring-1 ring-[var(--primary)]'
+                    : 'bg-[var(--surface)] text-[var(--text)] border border-[var(--border)] hover:bg-[var(--surface-2)] hover:border-[var(--border-strong)]'
                 )}
               >
-                <span>{option}</span>
+                <span className="text-[var(--text)] font-medium leading-relaxed">{option}</span>
                 <span
                   className={cn(
                     'w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ml-3',
                     isSelected
-                      ? 'border-accent bg-accent text-white'
-                      : 'border-app-ink-muted bg-app-surface'
+                      ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-fg)]'
+                      : 'border-[var(--border-strong)] bg-[var(--surface-2)]'
                   )}
                 >
-                  {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                  {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary-fg)]" />}
                 </span>
               </button>
             );
@@ -268,7 +268,7 @@ export const ActiveTestPage: React.FC = () => {
         </div>
 
         {/* Bottom Navigation Controls */}
-        <div className="flex items-center justify-between pt-4 border-t border-app-border">
+        <div className="flex items-center justify-between pt-4 border-t border-[var(--border)]">
           <Button
             variant="secondary"
             size="sm"

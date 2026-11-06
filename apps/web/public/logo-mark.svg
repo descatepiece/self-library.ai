@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Self Library logo">
+  <rect width="64" height="64" rx="14" fill="#4D0E13"/>
+  <!-- left page (Creme) -->
+  <path d="M14 18C20 16 26 17 31 19V47C26 45 20 44 14 46Z" fill="#EEE4DA"/>
+  <!-- left lines (Sand) -->
+  <line x1="18" y1="24" x2="27" y2="24" stroke="#D8C4AC" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="18" y1="30" x2="27" y2="30" stroke="#D8C4AC" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="18" y1="36" x2="25" y2="36" stroke="#D8C4AC" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- right page -->
+  <path d="M33 19C38 17 44 16 50 18V46C44 44 38 45 33 47Z" fill="#FFFFFF"/>
+  <!-- right lines (Sand) -->
+  <line x1="37" y1="24" x2="46" y2="24" stroke="#D8C4AC" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- highlighted line on the right page (Dusty Pink #C8A49F) -->
+  <rect x="36" y="28" width="11" height="4" rx="1.5" fill="#C8A49F"/>
+  <line x1="37" y1="36" x2="44" y2="36" stroke="#D8C4AC" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- spine (Deep Burgundy) -->
+  <line x1="32" y1="18" x2="32" y2="48" stroke="#380B0F" stroke-width="1.5" stroke-linecap="round"/>
+</svg>

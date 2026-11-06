@@ -1,0 +1,249 @@
+// src/services/notes.ts
+import { ObjectId } from 'mongodb';
+import JSZip from 'jszip';
+import { AppError, ErrorCode } from '../lib/errors';
+import { createLogger } from '../lib/logger';
+import { LlmProvider } from '../providers/llm';
+import { StorageProvider } from '../providers/storage';
+import { ChunksRepository } from '../repositories/chunks.repo';
+import { DocumentsRepository } from '../repositories/documents.repo';
+import { GeneratedNoteDoc } from '../repositories/models';
+import { GeneratedNotesRepository } from '../repositories/generatedNotes.repo';
+import { LibrariesRepository } from '../repositories/libraries.repo';
+import { UsageEventsRepository } from '../repositories/usageEvents.repo';
+
+const log = createLogger('notes-service');
+
+export interface GenerateNotesParams {
+  ownerId: string;
+  libraryId: ObjectId;
+  documentIds?: ObjectId[];
+  kind?: 'summary' | 'detailed' | 'flashcards' | 'outline';
+  language?: string;
+  title?: string;
+}
+
+export interface NotesDeps {
+  libraries: LibrariesRepository;
+  documents: DocumentsRepository;
+  chunks: ChunksRepository;
+  generatedNotes: GeneratedNotesRepository;
+  usageEvents: UsageEventsRepository;
+  storage: StorageProvider;
+  llm: LlmProvider;
+}
+
+export function escapeXml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+export function generatePdfBuffer(title: string, contentMd: string): Buffer {
+  const safeTitle = title.replace(/[\\()]/g, '\\$&');
+  const safeSnippet = contentMd.slice(0, 1000).replace(/[\\()]/g, '\\$&');
+
+  const stream = `BT
+/F1 16 Tf
+50 750 Td
+(${safeTitle}) Tj
+/F1 10 Tf
+0 -25 Td
+(${safeSnippet.slice(0, 200)}) Tj
+ET`;
+
+  const streamLen = Buffer.byteLength(stream, 'utf8');
+
+  const pdf = `%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length ${streamLen} >>
+stream
+${stream}
+endstream
+endobj
+xref
+0 5
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000266 00000 n 
+trailer
+<< /Size 5 /Root 1 0 R >>
+startxref
+${350 + streamLen}
+%%EOF`;
+
+  return Buffer.from(pdf, 'utf8');
+}
+
+export async function generateDocxBuffer(title: string, contentMd: string): Promise<Buffer> {
+  const zip = new JSZip();
+
+  zip.file(
+    '[Content_Types].xml',
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`,
+  );
+
+  zip.file(
+    '_rels/.rels',
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`,
+  );
+
+  const paragraphs = contentMd
+    .split('\n')
+    .map((line) => `<w:p><w:r><w:t>${escapeXml(line)}</w:t></w:r></w:p>`)
+    .join('');
+
+  zip.file(
+    'word/document.xml',
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p><w:r><w:rPr><w:b/><w:sz w:val="32"/></w:rPr><w:t>${escapeXml(title)}</w:t></w:r></w:p>
+    ${paragraphs}
+  </w:body>
+</w:document>`,
+  );
+
+  return zip.generateAsync({ type: 'nodebuffer' });
+}
+
+export async function generateNotes(
+  params: GenerateNotesParams,
+  deps: NotesDeps,
+): Promise<GeneratedNoteDoc & { _id: ObjectId }> {
+  const library = await deps.libraries.findById(params.libraryId);
+  if (!library) {
+    throw new AppError(ErrorCode.NOT_FOUND, 'Library not found');
+  }
+
+  const allowedDocIds: ObjectId[] = [];
+  if (params.documentIds && params.documentIds.length > 0) {
+    for (const docId of params.documentIds) {
+      const doc = await deps.documents.findById(docId);
+      if (!doc || doc.libraryId.toHexString() !== params.libraryId.toHexString() || doc.status === 'deleted') {
+        throw new AppError(ErrorCode.NOT_FOUND, 'One or more specified documents were not found');
+      }
+      if (doc.status !== 'ready') {
+        throw new AppError(ErrorCode.BAD_REQUEST, `Document ${doc.filename} is not ready yet`);
+      }
+      allowedDocIds.push(doc._id);
+    }
+  }
+
+  const filter: any = { libraryId: params.libraryId };
+  if (allowedDocIds.length > 0) {
+    filter.documentId = { $in: allowedDocIds };
+  }
+  const chunks = await deps.chunks.findMany(filter, 0, 30);
+  if (chunks.length === 0) {
+    throw new AppError(ErrorCode.BAD_REQUEST, 'No notes available to generate structured notes');
+  }
+
+  const contextText = chunks
+    .slice(0, 15)
+    .map((c) => `[Source Page ${c.page}]: ${c.text}`)
+    .join('\n\n');
+
+  const language = params.language ?? 'hinglish';
+  const kind = params.kind ?? 'summary';
+
+  const systemPrompt = `Create well-organised study notes from the NOTES only, in ${language}.
+
+Format: Markdown with:
+- # Title
+- Short overview
+- ## Headings per topic
+- Bullet points with **definitions in bold** and formulas on their own lines
+- ### Quick Revision box at the end
+- 5 likely exam questions that are answerable from the notes.
+Add a (File, page) reference at the end of each section.
+Do not add facts that are not in the notes.`;
+
+  const userPrompt = `<notes>\n${contextText}\n</notes>\n\nCreate a ${kind} study guide in ${language}.`;
+
+  const llmRes = await deps.llm.generate({
+    system: systemPrompt,
+    user: userPrompt,
+    temperature: 0.1,
+    maxTokens: 3000,
+  });
+
+  const now = new Date();
+  const noteTitle = params.title || `${library.name} - ${kind.toUpperCase()} Notes`;
+
+  const noteRecord = await deps.generatedNotes.insert({
+    ownerId: params.ownerId,
+    libraryId: params.libraryId,
+    kind,
+    language,
+    title: noteTitle,
+    contentMd: llmRes.text,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  await deps.usageEvents.record({
+    kind: 'notes_gen',
+    inputTokens: llmRes.inputTokens,
+    outputTokens: llmRes.outputTokens,
+  });
+
+  return noteRecord;
+}
+
+export async function exportNote(
+  noteId: ObjectId,
+  format: 'pdf' | 'docx',
+  ownerId: string,
+  deps: NotesDeps,
+): Promise<{ downloadUrl: string; filename: string }> {
+  const note = await deps.generatedNotes.findById(noteId);
+  if (!note) {
+    throw new AppError(ErrorCode.NOT_FOUND, 'Note not found');
+  }
+
+  const extension = format === 'docx' ? 'docx' : 'pdf';
+  const sanitizedTitle = note.title.toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+  const filename = `${sanitizedTitle}.${extension}`;
+  const exportKey = `exports/${ownerId}/${note._id.toHexString()}-${Date.now()}.${extension}`;
+
+  let fileBuffer: Buffer;
+  let contentType: string;
+
+  if (format === 'docx') {
+    fileBuffer = await generateDocxBuffer(note.title, note.contentMd);
+    contentType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  } else {
+    fileBuffer = generatePdfBuffer(note.title, note.contentMd);
+    contentType = 'application/pdf';
+  }
+
+  await deps.storage.putObject(exportKey, fileBuffer, contentType);
+  await deps.generatedNotes.setExportKey(note._id, exportKey);
+
+  const downloadUrl = await deps.storage.getSignedDownloadUrl(exportKey, filename);
+  return { downloadUrl, filename };
+}
+

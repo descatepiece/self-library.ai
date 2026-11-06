@@ -77,70 +77,70 @@ export const ProgressPage: React.FC = () => {
         <>
           {/* Key Metric Gauges */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="p-5 rounded-xl bg-mocha-800/80 border border-champagne/15 shadow-card space-y-1">
-              <span className="text-xs font-mono text-app-ink-tertiary">Completed Tests</span>
-              <div className="text-2xl font-bold font-mono text-champagne">
+            <div className="p-5 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-1 space-y-1">
+              <span className="text-xs font-mono text-[var(--text-soft)]">Completed Tests</span>
+              <div className="text-2xl font-bold font-mono text-[var(--text)]">
                 {totalAttempts}
               </div>
-              <p className="text-[11px] text-app-ink-secondary">
+              <p className="text-[11px] text-[var(--text-soft)]">
                 Practice exams evaluated strictly against your notes
               </p>
             </div>
 
-            <div className="p-5 rounded-xl bg-mocha-800/80 border border-champagne/15 shadow-card space-y-1">
-              <span className="text-xs font-mono text-app-ink-tertiary">Average Accuracy</span>
-              <div className="text-2xl font-bold font-mono text-champagne">
+            <div className="p-5 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-1 space-y-1">
+              <span className="text-xs font-mono text-[var(--text-soft)]">Average Accuracy</span>
+              <div className="text-2xl font-bold font-mono text-[var(--text)]">
                 {averageScorePct}%
               </div>
-              <p className="text-[11px] text-app-ink-secondary">
+              <p className="text-[11px] text-[var(--text-soft)]">
                 Mean score across all diagnostic attempts
               </p>
             </div>
 
-            <div className="p-5 rounded-xl bg-mocha-800/80 border border-champagne/15 shadow-card space-y-1">
-              <span className="text-xs font-mono text-app-ink-tertiary">Topics Requiring Revision</span>
-              <div className="text-2xl font-bold font-mono text-amber">
+            <div className="p-5 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-1 space-y-1">
+              <span className="text-xs font-mono text-[var(--text-soft)]">Topics Requiring Revision</span>
+              <div className="text-2xl font-bold font-mono text-[var(--warning)]">
                 {frequentWeakTopics.length}
               </div>
-              <p className="text-[11px] text-app-ink-secondary">
+              <p className="text-[11px] text-[var(--text-soft)]">
                 Specific areas where questions were answered incorrectly
               </p>
             </div>
           </div>
 
           {/* Weak Topics Section */}
-          <div className="p-6 rounded-xl bg-mocha-800/80 border border-champagne/15 shadow-card space-y-4">
-            <div className="flex items-center justify-between border-b border-champagne/15 pb-3">
+          <div className="p-6 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-1 space-y-4">
+            <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
               <div className="flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-amber" />
-                <h3 className="text-sm font-semibold text-app-ink font-serif">
+                <AlertTriangle className="w-4 h-4 text-[var(--warning)]" />
+                <h3 className="text-sm font-semibold text-[var(--text)] font-serif">
                   Diagnosed Weak Topics
                 </h3>
               </div>
-              <span className="text-xs font-mono text-champagne/80">
+              <span className="text-xs font-mono text-[var(--text-soft)]">
                 {frequentWeakTopics.length} Identified
               </span>
             </div>
 
             {frequentWeakTopics.length === 0 ? (
-              <div className="p-4 rounded-lg bg-champagne/10 border border-champagne/20 text-xs text-champagne flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+              <div className="p-4 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-xs text-[var(--text)] flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[var(--success)]" />
                 <span>Great job! No recurring weak topics detected in your recent test submissions.</span>
               </div>
             ) : (
               <div className="space-y-2">
-                <p className="text-xs text-app-ink-secondary leading-relaxed">
+                <p className="text-xs text-[var(--text-soft)] leading-relaxed">
                   The system noticed incorrect answers in these specific syllabus sections. We suggest asking your notes for a detailed explanation of these concepts:
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                   {frequentWeakTopics.map(([topic, count], idx) => (
                     <div
                       key={idx}
-                      className="p-3.5 rounded-lg bg-mocha-900 border border-champagne/15 flex items-center justify-between text-xs"
+                      className="p-3.5 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] flex items-center justify-between text-xs"
                     >
                       <div className="space-y-0.5">
-                        <span className="font-semibold text-app-ink">{topic}</span>
-                        <span className="text-[11px] text-app-ink-tertiary block font-mono">
+                        <span className="font-semibold text-[var(--text)]">{topic}</span>
+                        <span className="text-[11px] text-[var(--text-soft)] block font-mono">
                           Missed in {count} {count === 1 ? 'attempt' : 'attempts'}
                         </span>
                       </div>

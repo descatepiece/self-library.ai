@@ -24,7 +24,7 @@ export interface UserProfile {
   email: string;
   displayName: string;
   preferredLanguage: LanguageCode;
-  plan: 'free' | 'pro';
+  plan: 'free' | 'compatible' | 'max' | 'pro';
   isMinor: boolean;
   guardianConsentAt?: string;
   createdAt: string;

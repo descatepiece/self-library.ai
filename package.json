@@ -1,0 +1,21 @@
+{
+  "name": "self-library",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix apps/web run dev",
+    "dev:api": "npm --prefix apps/api run dev",
+    "worker": "npm --prefix apps/api run worker",
+    "start:worker": "npm --prefix apps/api run start:worker",
+    "build": "npm --prefix apps/web run build",
+    "build:api": "npm --prefix apps/api run build",
+    "preview": "npm --prefix apps/web run preview",
+    "test:api": "npm --prefix apps/api run test",
+    "test:web": "npm --prefix apps/web run test",
+    "check:raw-db": "node scripts/check-raw-db.mjs",
+    "deploy:api": "powershell -File scripts/deploy-api.ps1",
+    "deploy:web": "powershell -File scripts/deploy-web.ps1"
+  },
+  "dependencies": {
+    "motion": "^14.7.1"
+  }
+}
