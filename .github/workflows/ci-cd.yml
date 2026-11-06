@@ -114,19 +114,34 @@ jobs:
           build-args: |
             VITE_API_BASE_URL=http://localhost:3001
 
-  deploy-api:
-    name: Deploy API
+  deploy:
+    name: Deploy to Platform
     needs: [build-api, build-web]
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/master'
     steps:
       - uses: actions/checkout@v4
-      - name: Deploy via Docker Compose
+
+      - name: Deploy to Vercel
         run: |
-          echo "Deploy step placeholder — configure your deployment target (VPS, Render, Fly, AWS, etc.)"
-          echo "Add your deployment script or SSH command here."
+          npm i -g vercel
+          vercel login --git-token ${{ secrets.VERCEL_TOKEN }}
+          vercel --prod --token ${{ secrets.VERCEL_TOKEN }} --scope your-organization
         env:
-          AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
-          MONGODB_URI: ${{ secrets.MONGODB_URI }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
+      - name: Deploy to Render
+        run: |
+          # Render API deployment
+          curl -X POST \
+            -H "Authorization: Bearer ${{ secrets.RENDER_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            -d '{"service": "self-library-api", "deployment": true}' \
+            https://api.render.com/v1/services/deploy
+          curl -X POST \
+            -H "Authorization: Bearer ${{ secrets.RENDER_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            -d '{"service": "self-library-web", "deployment": true}' \
+            https://api.render.com/v1/services/deploy
+        env:
+          RENDER_TOKEN: ${{ secrets.RENDER_TOKEN }}
