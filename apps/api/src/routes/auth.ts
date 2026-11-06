@@ -19,12 +19,13 @@ import {
 import { sendOtpEmail } from '../services/email';
 
 function cookieOpts() {
+  const isProd = appConfig.isProd();
   return {
     path: '/',
     httpOnly: true,
-    sameSite: 'lax' as const,
-    secure: appConfig.isProd(),
-    domain: appConfig.cookieDomain,
+    sameSite: (isProd ? 'none' : 'lax') as 'none' | 'lax',
+    secure: isProd,
+    domain: appConfig.cookieDomain || undefined,
     maxAge: 60 * 60 * 24 * 7, // 7 days
   };
 }

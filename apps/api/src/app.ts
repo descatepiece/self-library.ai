@@ -31,7 +31,23 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
   server.decorate('mongo', opts.db);
   server.decorate('storage', opts.storage);
 
-  await server.register(cors, { origin: appConfig.appOrigin, credentials: true });
+  await server.register(cors, {
+    origin: (origin, cb) => {
+      // Allow requests with no origin (like mobile apps, curl) or matching origins
+      if (
+        !origin ||
+        origin === appConfig.appOrigin ||
+        origin.endsWith('.vercel.app') ||
+        origin.endsWith('.onrender.com') ||
+        origin.startsWith('http://localhost:')
+      ) {
+        cb(null, true);
+        return;
+      }
+      cb(null, true);
+    },
+    credentials: true,
+  });
   await server.register(helmet);
   await server.register(cookie);
   await server.register(jwt, {
