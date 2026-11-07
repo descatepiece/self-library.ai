@@ -19,18 +19,22 @@ export const SignInPage: React.FC = () => {
   React.useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const errorParam = params.get('error');
+    const reasonParam = params.get('reason');
     if (errorParam) {
       const errorMessages: Record<string, string> = {
-        google_not_configured: 'Google OAuth Client ID is missing. Add GOOGLE_CLIENT_ID to .env',
-        google_token_exchange_failed: 'Google sign in failed. Ensure http://localhost:3000/v1/auth/google/callback is added in Google Cloud Console redirect URIs.',
+        google_not_configured: 'Google OAuth Client ID is missing. Add GOOGLE_CLIENT_ID to environment variables.',
+        google_token_exchange_failed: 'Google sign in failed. Ensure GOOGLE_CLIENT_SECRET is set in Render Environment Variables and the callback URI is added in Google Cloud Console.',
         google_userinfo_failed: 'Could not fetch Google profile.',
         google_no_email: 'Google account did not provide an email address.',
         google_callback_error: 'An error occurred during Google sign in.',
-        github_not_configured: 'GitHub OAuth is not configured yet. Add GITHUB_CLIENT_ID & GITHUB_CLIENT_SECRET to .env.',
+        github_not_configured: 'GitHub OAuth is not configured yet. Add GITHUB_CLIENT_ID & GITHUB_CLIENT_SECRET.',
         github_token_exchange_failed: 'GitHub sign in failed. Check your GitHub App redirect URI.',
         access_denied: 'Sign in was cancelled.',
       };
-      const msg = errorMessages[errorParam] || `Sign in failed: ${errorParam}`;
+      let msg = errorMessages[errorParam] || `Sign in failed: ${errorParam}`;
+      if (reasonParam) {
+        msg += ` (${reasonParam})`;
+      }
       showToast(msg, 'error');
       window.history.replaceState({}, '', window.location.pathname);
     }

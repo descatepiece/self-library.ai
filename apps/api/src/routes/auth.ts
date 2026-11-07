@@ -360,6 +360,11 @@ export const authRoutes: FastifyPluginAsync = async (fastify) => {
       return reply.redirect(`${returnOrigin}/signin?error=${encodeURIComponent(error || 'missing_google_code')}`);
     }
 
+    const proto = (request.headers['x-forwarded-proto'] as string)?.split(',')[0].trim() || (request.protocol ?? 'https');
+    const host = (request.headers['x-forwarded-host'] as string)?.split(',')[0].trim() || request.headers.host;
+    const detectedOrigin = host ? `${proto}://${host}` : appConfig.apiOrigin;
+    const redirectUri = `${detectedOrigin}/v1/auth/google/callback`;
+
     try {
       const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
         method: 'POST',
@@ -368,15 +373,21 @@ export const authRoutes: FastifyPluginAsync = async (fastify) => {
           code,
           client_id: appConfig.googleClientId,
           client_secret: appConfig.googleClientSecret,
-          redirect_uri: `${appConfig.apiOrigin}/v1/auth/google/callback`,
+          redirect_uri: redirectUri,
           grant_type: 'authorization_code',
         }),
       });
 
       if (!tokenRes.ok) {
         const errText = await tokenRes.text();
-        fastify.log.error({ errText }, 'Google OAuth token exchange failed');
-        return reply.redirect(`${returnOrigin}/signin?error=google_token_exchange_failed`);
+        fastify.log.error({ errText, redirectUri, clientId: appConfig.googleClientId }, 'Google OAuth token exchange failed');
+        let reason = '';
+        try {
+          const parsed = JSON.parse(errText);
+          reason = parsed.error || '';
+        } catch {}
+        const errorParam = reason ? `google_token_exchange_failed&reason=${encodeURIComponent(reason)}` : 'google_token_exchange_failed';
+        return reply.redirect(`${returnOrigin}/signin?error=${errorParam}`);
       }
 
       const tokens = (await tokenRes.json()) as { access_token?: string; id_token?: string };
@@ -463,6 +474,11 @@ export const authRoutes: FastifyPluginAsync = async (fastify) => {
       return reply.redirect(`${returnOrigin}/signin?error=${encodeURIComponent(error || 'missing_github_code')}`);
     }
 
+    const proto = (request.headers['x-forwarded-proto'] as string)?.split(',')[0].trim() || (request.protocol ?? 'https');
+    const host = (request.headers['x-forwarded-host'] as string)?.split(',')[0].trim() || request.headers.host;
+    const detectedOrigin = host ? `${proto}://${host}` : appConfig.apiOrigin;
+    const redirectUri = `${detectedOrigin}/v1/auth/github/callback`;
+
     try {
       const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
         method: 'POST',
@@ -474,7 +490,7 @@ export const authRoutes: FastifyPluginAsync = async (fastify) => {
           client_id: appConfig.githubClientId,
           client_secret: appConfig.githubClientSecret,
           code,
-          redirect_uri: `${appConfig.apiOrigin}/v1/auth/github/callback`,
+          redirect_uri: redirectUri,
         }),
       });
 

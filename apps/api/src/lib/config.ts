@@ -7,8 +7,8 @@ loadEnv();
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().default(3001),
-  APP_ORIGIN: z.string().default('http://localhost:3000'),
-  API_ORIGIN: z.string().default('http://localhost:3001'),
+  APP_ORIGIN: z.string().default(process.env.RENDER_EXTERNAL_URL || 'http://localhost:3000'),
+  API_ORIGIN: z.string().default(process.env.RENDER_EXTERNAL_URL || 'http://localhost:3001'),
   COOKIE_DOMAIN: z.string().optional(),
 
   // MongoDB
