@@ -318,9 +318,14 @@ export const authRoutes: FastifyPluginAsync = async (fastify) => {
   });
 
   // GOOGLE OAUTH - DIRECT REDIRECT
-  fastify.get('/auth/google', async (_request, reply) => {
+  fastify.get('/auth/google', async (request, reply) => {
+    const { origin } = request.query as { origin?: string };
+    const clientOrigin = origin && (origin.startsWith('http://') || origin.startsWith('https://'))
+      ? origin.replace(/\/$/, '')
+      : appConfig.appOrigin;
+
     if (!appConfig.googleClientId) {
-      return reply.redirect(`${appConfig.appOrigin}/signin?error=google_not_configured`);
+      return reply.redirect(`${clientOrigin}/signin?error=google_not_configured`);
     }
     const redirectUri = `${appConfig.apiOrigin}/v1/auth/google/callback`;
     const googleUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
@@ -329,14 +334,27 @@ export const authRoutes: FastifyPluginAsync = async (fastify) => {
     googleUrl.searchParams.set('response_type', 'code');
     googleUrl.searchParams.set('scope', 'openid email profile');
     googleUrl.searchParams.set('prompt', 'select_account');
+    if (clientOrigin) {
+      googleUrl.searchParams.set('state', Buffer.from(clientOrigin).toString('base64url'));
+    }
     return reply.redirect(googleUrl.toString());
   });
 
   // GOOGLE OAUTH - CALLBACK
   fastify.get('/auth/google/callback', async (request, reply) => {
-    const { code, error } = request.query as { code?: string; error?: string };
+    const { code, error, state } = request.query as { code?: string; error?: string; state?: string };
+    let returnOrigin = appConfig.appOrigin;
+    if (state) {
+      try {
+        const decoded = Buffer.from(state, 'base64url').toString('utf8');
+        if (decoded.startsWith('http://') || decoded.startsWith('https://')) {
+          returnOrigin = decoded.replace(/\/$/, '');
+        }
+      } catch {}
+    }
+
     if (error || !code) {
-      return reply.redirect(`${appConfig.appOrigin}/signin?error=${encodeURIComponent(error || 'missing_google_code')}`);
+      return reply.redirect(`${returnOrigin}/signin?error=${encodeURIComponent(error || 'missing_google_code')}`);
     }
 
     try {
@@ -355,7 +373,7 @@ export const authRoutes: FastifyPluginAsync = async (fastify) => {
       if (!tokenRes.ok) {
         const errText = await tokenRes.text();
         fastify.log.error({ errText }, 'Google OAuth token exchange failed');
-        return reply.redirect(`${appConfig.appOrigin}/signin?error=google_token_exchange_failed`);
+        return reply.redirect(`${returnOrigin}/signin?error=google_token_exchange_failed`);
       }
 
       const tokens = (await tokenRes.json()) as { access_token?: string; id_token?: string };
@@ -364,12 +382,12 @@ export const authRoutes: FastifyPluginAsync = async (fastify) => {
       });
 
       if (!userInfoRes.ok) {
-        return reply.redirect(`${appConfig.appOrigin}/signin?error=google_userinfo_failed`);
+        return reply.redirect(`${returnOrigin}/signin?error=google_userinfo_failed`);
       }
 
       const userInfo = (await userInfoRes.json()) as { sub?: string; email?: string; name?: string };
       if (!userInfo.email) {
-        return reply.redirect(`${appConfig.appOrigin}/signin?error=google_no_email`);
+        return reply.redirect(`${returnOrigin}/signin?error=google_no_email`);
       }
 
       const users = UsersRepository.fromDb(fastify.mongo);
@@ -394,31 +412,49 @@ export const authRoutes: FastifyPluginAsync = async (fastify) => {
         tokenVersion: user.tokenVersion,
       });
       reply.setCookie('session', sessionToken, cookieOpts());
-      return reply.redirect(`${appConfig.appOrigin}/app?token=${encodeURIComponent(sessionToken)}`);
+      return reply.redirect(`${returnOrigin}/app?token=${encodeURIComponent(sessionToken)}`);
     } catch (err: any) {
       fastify.log.error(err, 'Google OAuth callback exception');
-      return reply.redirect(`${appConfig.appOrigin}/signin?error=google_callback_error`);
+      return reply.redirect(`${returnOrigin}/signin?error=google_callback_error`);
     }
   });
 
   // GITHUB OAUTH - REDIRECT
-  fastify.get('/auth/github', async (_request, reply) => {
+  fastify.get('/auth/github', async (request, reply) => {
+    const { origin } = request.query as { origin?: string };
+    const clientOrigin = origin && (origin.startsWith('http://') || origin.startsWith('https://'))
+      ? origin.replace(/\/$/, '')
+      : appConfig.appOrigin;
+
     if (!appConfig.githubClientId) {
-      return reply.redirect(`${appConfig.appOrigin}/signin?error=github_not_configured`);
+      return reply.redirect(`${clientOrigin}/signin?error=github_not_configured`);
     }
     const redirectUri = `${appConfig.apiOrigin}/v1/auth/github/callback`;
     const githubUrl = new URL('https://github.com/login/oauth/authorize');
     githubUrl.searchParams.set('client_id', appConfig.githubClientId);
     githubUrl.searchParams.set('redirect_uri', redirectUri);
     githubUrl.searchParams.set('scope', 'read:user user:email');
+    if (clientOrigin) {
+      githubUrl.searchParams.set('state', Buffer.from(clientOrigin).toString('base64url'));
+    }
     return reply.redirect(githubUrl.toString());
   });
 
   // GITHUB OAUTH - CALLBACK
   fastify.get('/auth/github/callback', async (request, reply) => {
-    const { code, error } = request.query as { code?: string; error?: string };
+    const { code, error, state } = request.query as { code?: string; error?: string; state?: string };
+    let returnOrigin = appConfig.appOrigin;
+    if (state) {
+      try {
+        const decoded = Buffer.from(state, 'base64url').toString('utf8');
+        if (decoded.startsWith('http://') || decoded.startsWith('https://')) {
+          returnOrigin = decoded.replace(/\/$/, '');
+        }
+      } catch {}
+    }
+
     if (error || !code) {
-      return reply.redirect(`${appConfig.appOrigin}/signin?error=${encodeURIComponent(error || 'missing_github_code')}`);
+      return reply.redirect(`${returnOrigin}/signin?error=${encodeURIComponent(error || 'missing_github_code')}`);
     }
 
     try {
@@ -439,7 +475,7 @@ export const authRoutes: FastifyPluginAsync = async (fastify) => {
       const tokenData = (await tokenRes.json()) as { access_token?: string; error?: string };
       if (!tokenRes.ok || !tokenData.access_token) {
         fastify.log.error({ tokenData }, 'GitHub token exchange failed');
-        return reply.redirect(`${appConfig.appOrigin}/signin?error=github_token_exchange_failed`);
+        return reply.redirect(`${returnOrigin}/signin?error=github_token_exchange_failed`);
       }
 
       // Fetch profile from GitHub
@@ -493,10 +529,10 @@ export const authRoutes: FastifyPluginAsync = async (fastify) => {
         tokenVersion: user.tokenVersion,
       });
       reply.setCookie('session', sessionToken, cookieOpts());
-      return reply.redirect(`${appConfig.appOrigin}/app?token=${encodeURIComponent(sessionToken)}`);
+      return reply.redirect(`${returnOrigin}/app?token=${encodeURIComponent(sessionToken)}`);
     } catch (err: any) {
       fastify.log.error(err, 'GitHub OAuth callback error');
-      return reply.redirect(`${appConfig.appOrigin}/signin?error=github_callback_error`);
+      return reply.redirect(`${returnOrigin}/signin?error=github_callback_error`);
     }
   });
 

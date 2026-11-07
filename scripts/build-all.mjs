@@ -8,3 +8,4 @@ console.log('[Build] 2. Compiling Frontend Web (Vite React)...');
 execSync('node scripts/build-web.mjs', { stdio: 'inherit' });
 
 console.log('[Build] Done! Both Backend API and Web Frontend compiled successfully.');
+

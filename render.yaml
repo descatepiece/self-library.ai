@@ -3,31 +3,29 @@ services:
     name: self-library-api
     env: node
     plan: free
-    buildCommand: npm install --prefix apps/api && npm run build --prefix apps/api
-    startCommand: node apps/api/dist/index.js
+    buildCommand: npm install && npm run build
+    startCommand: node scripts/start.mjs
     envVars:
-      NODE_ENV: production
-      MONGODB_URI: ${{ secrets.MONGODB_URI }}
-      APP_ORIGIN: https://self-library-web.onrender.com
-      API_ORIGIN: https://self-library-api.onrender.com
-      AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
-      PORT: 3001
-      MONGODB_DB: selflibrary
-      # AWS R2 - keep using secrets
-      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-      R2_BUCKET: self-library
-      STORAGE_PROVIDER: r2
-    autoDeploy: true
-
-  - type: static
-    name: self-library-web
-    env: static
-    plan: free
-    buildCommand: npm run build
-    publishDirectory: dist
-    envVars:
-      NODE_ENV: production
-      VITE_API_URL: https://self-library-api.onrender.com/v1
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB
+        value: selflibrary
+      - key: APP_ORIGIN
+        value: https://self-library.ai.vercel.app
+      - key: API_ORIGIN
+        value: https://self-library-api.onrender.com
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: STORAGE_PROVIDER
+        value: local
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GITHUB_CLIENT_ID
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false
     autoDeploy: true

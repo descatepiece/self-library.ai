@@ -41,6 +41,16 @@ export async function ensureIndexes(database: Db): Promise<void> {
 export async function connectMongo(): Promise<Db> {
   if (db) return db;
 
+  const isLocalhost = appConfig.mongoUri.includes('localhost') || appConfig.mongoUri.includes('127.0.0.1');
+  const isCloudDeploy = !!process.env.RENDER || appConfig.nodeEnv === 'production';
+
+  if (isLocalhost && isCloudDeploy) {
+    logger.error(
+      '❌ [CONFIGURATION ERROR] MONGODB_URI is pointing to localhost in a production/Render deployment! ' +
+      'Please add the MONGODB_URI environment variable in your Render Dashboard to your MongoDB Atlas connection string (mongodb+srv://...).'
+    );
+  }
+
   let lastError: Error | null = null;
 
   for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {

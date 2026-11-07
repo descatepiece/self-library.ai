@@ -38,9 +38,10 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
       }
 
       // Live Fastify Backend OAuth Redirect:
-      // Direct redirect to Google login consent screen on the API server
+      // Direct redirect to Google login consent screen on the API server with origin
       const targetApi = API_BASE_URL.replace(/\/$/, '');
-      window.location.assign(`${targetApi}/v1/auth/google`);
+      const clientOrigin = encodeURIComponent(window.location.origin);
+      window.location.assign(`${targetApi}/v1/auth/google?origin=${clientOrigin}`);
     } catch (err: any) {
       showToast(err?.message || 'Google sign in failed. Please try again.', 'error');
       setLoading(false);
@@ -53,7 +54,8 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
       return;
     }
     const targetApi = API_BASE_URL.replace(/\/$/, '');
-    window.location.assign(`${targetApi}/v1/auth/github`);
+    const clientOrigin = encodeURIComponent(window.location.origin);
+    window.location.assign(`${targetApi}/v1/auth/github?origin=${clientOrigin}`);
   };
 
   return (
