@@ -1,10 +1,23 @@
-const configuredBase = import.meta.env.VITE_API_BASE_URL;
-export const API_BASE_URL =
-  configuredBase !== undefined && configuredBase !== ''
-    ? configuredBase.replace(/\/$/, '')
-    : typeof window !== 'undefined' && window.location.hostname !== 'localhost' && !window.location.hostname.includes('127.0.0.1')
-      ? 'https://self-library-api.onrender.com'
-      : 'http://localhost:3001';
+function resolveApiBaseUrl(): string {
+  const configured = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/$/, '');
+  const isBrowser = typeof window !== 'undefined';
+  const isLocalHost = isBrowser && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+  // If in browser on a production domain (e.g. Vercel or custom domain)
+  if (isBrowser && !isLocalHost) {
+    // If configured with a valid remote URL, use it
+    if (configured && !configured.includes('localhost') && !configured.includes('127.0.0.1')) {
+      return configured;
+    }
+    // Fallback to live Render backend
+    return 'https://self-library-api.onrender.com';
+  }
+
+  // Local development fallback
+  return configured || 'http://localhost:3001';
+}
+
+export const API_BASE_URL = resolveApiBaseUrl();
 
 export function isLiveApi(): boolean {
   return import.meta.env.MODE !== 'test' && import.meta.env.VITE_USE_MOCK_API !== 'true';
