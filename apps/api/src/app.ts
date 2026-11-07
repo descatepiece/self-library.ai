@@ -76,16 +76,3 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
 
   return server;
 }
-
-// Start the server when this file is run directly
-const port = process.env.PORT || 3001;
-
-buildApp({ db: {} as any, storage: {} as any }).then((server) => {
-  server.listen({ port, host: '0.0.0.0' }).then((address) => {
-    console.log(`🚀 API running on ${address}`);
-  });
-}).catch((err) => {
-  console.error('❌ Failed to start API server:', err);
-  process.exit(1);
-});
-

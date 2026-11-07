@@ -3,6 +3,10 @@ import { parseWith } from '../lib/validate';
 import { healthQuerySchema, healthResponseSchema, readyResponseSchema } from '../schemas/health.schema';
 
 export const healthRoutes: FastifyPluginAsync = async (fastify) => {
+  fastify.get('/', async () => {
+    return { ok: true, name: 'Self Library API', status: 'live' };
+  });
+
   fastify.get('/healthz', async (request) => {
     parseWith(healthQuerySchema, request.query);
     return healthResponseSchema.parse({ ok: true });
