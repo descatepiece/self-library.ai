@@ -1,8 +1,10 @@
 const configuredBase = import.meta.env.VITE_API_BASE_URL;
 export const API_BASE_URL =
-  configuredBase === undefined
-    ? 'http://localhost:3001'
-    : configuredBase.replace(/\/$/, '');
+  configuredBase !== undefined && configuredBase !== ''
+    ? configuredBase.replace(/\/$/, '')
+    : typeof window !== 'undefined' && window.location.hostname !== 'localhost' && !window.location.hostname.includes('127.0.0.1')
+      ? 'https://self-library-api.onrender.com'
+      : 'http://localhost:3001';
 
 export function isLiveApi(): boolean {
   return import.meta.env.MODE !== 'test' && import.meta.env.VITE_USE_MOCK_API !== 'true';

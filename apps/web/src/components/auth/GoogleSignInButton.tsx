@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useLocation } from 'wouter';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import { API_BASE_URL } from '../../lib/http';
 
 interface GoogleSignInButtonProps {
   label?: string;
@@ -37,8 +38,9 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
       }
 
       // Live Fastify Backend OAuth Redirect:
-      // Direct redirect to Google login consent screen
-      window.location.assign('/v1/auth/google');
+      // Direct redirect to Google login consent screen on the API server
+      const targetApi = API_BASE_URL.replace(/\/$/, '');
+      window.location.assign(`${targetApi}/v1/auth/google`);
     } catch (err: any) {
       showToast(err?.message || 'Google sign in failed. Please try again.', 'error');
       setLoading(false);
@@ -50,7 +52,8 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
       showToast('GitHub login requires live backend mode (VITE_USE_MOCK_API=false).', 'info');
       return;
     }
-    window.location.assign('/v1/auth/github');
+    const targetApi = API_BASE_URL.replace(/\/$/, '');
+    window.location.assign(`${targetApi}/v1/auth/github`);
   };
 
   return (

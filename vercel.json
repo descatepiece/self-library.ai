@@ -1,14 +1,8 @@
 {
-  "buildCommand": "npm run build",
-  "devCommand": "npm run dev",
-  "frameworkPreset": "vite",
-  "rootDirectory": "apps/web",
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "node scripts/build-web.mjs",
   "outputDirectory": "dist",
-  "functions": {
-    "apps/api/*": {
-      "node": "20"
-    }
-  },
   "headers": [
     {
       "source": "/(.*)",
@@ -34,8 +28,8 @@
   ],
   "rewrites": [
     {
-      "source": "/api/(.*)",
-      "destination": "/api/$1"
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }
