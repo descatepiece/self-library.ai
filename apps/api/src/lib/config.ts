@@ -12,8 +12,14 @@ const envSchema = z.object({
   COOKIE_DOMAIN: z.string().optional(),
 
   // MongoDB
-  MONGODB_URI: z.string().default('mongodb://localhost:27017'),
-  MONGODB_DB: z.string().default('selflibrary'),
+  MONGODB_URI: z
+    .string()
+    .transform((val) => val.trim().replace(/^["']|["']$/g, ''))
+    .default('mongodb://localhost:27017'),
+  MONGODB_DB: z
+    .string()
+    .transform((val) => val.trim().replace(/^["']|["']$/g, ''))
+    .default('selflibrary'),
 
   // Auth
   AUTH_SECRET: z.string().default('dev-secret-change-me'),

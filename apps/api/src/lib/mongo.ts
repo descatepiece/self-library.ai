@@ -61,6 +61,7 @@ export async function connectMongo(): Promise<Db> {
         minPoolSize: 2,
         serverSelectionTimeoutMS: 10_000,
         connectTimeoutMS: 10_000,
+        family: 4,
       });
       await client.connect();
       db = client.db(appConfig.mongoDb);
@@ -70,6 +71,13 @@ export async function connectMongo(): Promise<Db> {
       return db;
     } catch (err) {
       lastError = err as Error;
+      if (lastError.message?.includes('SSL alert number 80') || lastError.message?.includes('tlsv1 alert internal error')) {
+        logger.error(
+          '❌ [MONGODB ATLAS FIREWALL ALERT] MongoDB Atlas rejected the TLS handshake with SSL Alert 80. ' +
+          'This almost always means the client IP is not whitelisted in MongoDB Atlas Network Access! ' +
+          'Please ensure 0.0.0.0/0 (Allow Access from Anywhere) is ACTIVE in MongoDB Atlas -> Security -> Network Access, and that your Atlas cluster is not paused.'
+        );
+      }
       logger.warn({ attempt, err }, 'MongoDB connection attempt failed');
       if (attempt < MAX_RETRIES) {
         await sleep(RETRY_DELAY_MS * attempt);
