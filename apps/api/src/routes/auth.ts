@@ -346,7 +346,10 @@ export const authRoutes: FastifyPluginAsync = async (fastify) => {
     let returnOrigin = appConfig.appOrigin;
     if (state) {
       try {
-        const decoded = Buffer.from(state, 'base64url').toString('utf8');
+        let decoded = state;
+        if (!decoded.startsWith('http://') && !decoded.startsWith('https://')) {
+          decoded = Buffer.from(state, 'base64url').toString('utf8');
+        }
         if (decoded.startsWith('http://') || decoded.startsWith('https://')) {
           returnOrigin = decoded.replace(/\/$/, '');
         }
@@ -446,7 +449,10 @@ export const authRoutes: FastifyPluginAsync = async (fastify) => {
     let returnOrigin = appConfig.appOrigin;
     if (state) {
       try {
-        const decoded = Buffer.from(state, 'base64url').toString('utf8');
+        let decoded = state;
+        if (!decoded.startsWith('http://') && !decoded.startsWith('https://')) {
+          decoded = Buffer.from(state, 'base64url').toString('utf8');
+        }
         if (decoded.startsWith('http://') || decoded.startsWith('https://')) {
           returnOrigin = decoded.replace(/\/$/, '');
         }

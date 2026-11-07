@@ -37,11 +37,23 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
         return;
       }
 
-      // Live Fastify Backend OAuth Redirect:
-      // Direct redirect to Google login consent screen on the API server with origin
+      // Direct redirect to Google login consent screen
       const targetApi = API_BASE_URL.replace(/\/$/, '');
-      const clientOrigin = encodeURIComponent(window.location.origin);
-      window.location.assign(`${targetApi}/v1/auth/google?origin=${clientOrigin}`);
+      const clientOrigin = window.location.origin;
+      const googleClientId =
+        import.meta.env.VITE_GOOGLE_CLIENT_ID ||
+        '1007896954445-f6ahua8obi77g7829eummsg22ovkvt5r.apps.googleusercontent.com';
+
+      const redirectUri = `${targetApi}/v1/auth/google/callback`;
+      const googleUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+      googleUrl.searchParams.set('client_id', googleClientId);
+      googleUrl.searchParams.set('redirect_uri', redirectUri);
+      googleUrl.searchParams.set('response_type', 'code');
+      googleUrl.searchParams.set('scope', 'openid email profile');
+      googleUrl.searchParams.set('prompt', 'select_account');
+      googleUrl.searchParams.set('state', btoa(clientOrigin));
+
+      window.location.assign(googleUrl.toString());
     } catch (err: any) {
       showToast(err?.message || 'Google sign in failed. Please try again.', 'error');
       setLoading(false);
@@ -54,8 +66,17 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
       return;
     }
     const targetApi = API_BASE_URL.replace(/\/$/, '');
-    const clientOrigin = encodeURIComponent(window.location.origin);
-    window.location.assign(`${targetApi}/v1/auth/github?origin=${clientOrigin}`);
+    const clientOrigin = window.location.origin;
+    const githubClientId = import.meta.env.VITE_GITHUB_CLIENT_ID || 'Ov23licJCCaiGd3lqFVo';
+
+    const redirectUri = `${targetApi}/v1/auth/github/callback`;
+    const githubUrl = new URL('https://github.com/login/oauth/authorize');
+    githubUrl.searchParams.set('client_id', githubClientId);
+    githubUrl.searchParams.set('redirect_uri', redirectUri);
+    githubUrl.searchParams.set('scope', 'read:user user:email');
+    githubUrl.searchParams.set('state', btoa(clientOrigin));
+
+    window.location.assign(githubUrl.toString());
   };
 
   return (
