@@ -60,6 +60,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [user]);
 
   useEffect(() => {
+    // Check if redirected from OAuth callback with ?token=...
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const urlToken = params.get('token');
+      if (urlToken) {
+        localStorage.setItem('selflib_token', urlToken);
+        params.delete('token');
+        const cleanSearch = params.toString() ? `?${params.toString()}` : '';
+        window.history.replaceState({}, '', `${window.location.pathname}${cleanSearch}`);
+      }
+    }
+
     if (!isLiveApi()) return;
     let cancelled = false;
     api
@@ -188,6 +200,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } catch {
         // cookie may already be gone
       }
+    }
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('selflib_token');
     }
     setUser(null);
   };

@@ -322,7 +322,7 @@ export const authRoutes: FastifyPluginAsync = async (fastify) => {
     if (!appConfig.googleClientId) {
       return reply.redirect(`${appConfig.appOrigin}/signin?error=google_not_configured`);
     }
-    const redirectUri = `${appConfig.appOrigin}/v1/auth/google/callback`;
+    const redirectUri = `${appConfig.apiOrigin}/v1/auth/google/callback`;
     const googleUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
     googleUrl.searchParams.set('client_id', appConfig.googleClientId);
     googleUrl.searchParams.set('redirect_uri', redirectUri);
@@ -347,7 +347,7 @@ export const authRoutes: FastifyPluginAsync = async (fastify) => {
           code,
           client_id: appConfig.googleClientId,
           client_secret: appConfig.googleClientSecret,
-          redirect_uri: `${appConfig.appOrigin}/v1/auth/google/callback`,
+          redirect_uri: `${appConfig.apiOrigin}/v1/auth/google/callback`,
           grant_type: 'authorization_code',
         }),
       });
@@ -394,7 +394,7 @@ export const authRoutes: FastifyPluginAsync = async (fastify) => {
         tokenVersion: user.tokenVersion,
       });
       reply.setCookie('session', sessionToken, cookieOpts());
-      return reply.redirect(`${appConfig.appOrigin}/app`);
+      return reply.redirect(`${appConfig.appOrigin}/app?token=${encodeURIComponent(sessionToken)}`);
     } catch (err: any) {
       fastify.log.error(err, 'Google OAuth callback exception');
       return reply.redirect(`${appConfig.appOrigin}/signin?error=google_callback_error`);
@@ -406,7 +406,7 @@ export const authRoutes: FastifyPluginAsync = async (fastify) => {
     if (!appConfig.githubClientId) {
       return reply.redirect(`${appConfig.appOrigin}/signin?error=github_not_configured`);
     }
-    const redirectUri = `${appConfig.appOrigin}/v1/auth/github/callback`;
+    const redirectUri = `${appConfig.apiOrigin}/v1/auth/github/callback`;
     const githubUrl = new URL('https://github.com/login/oauth/authorize');
     githubUrl.searchParams.set('client_id', appConfig.githubClientId);
     githubUrl.searchParams.set('redirect_uri', redirectUri);
@@ -432,7 +432,7 @@ export const authRoutes: FastifyPluginAsync = async (fastify) => {
           client_id: appConfig.githubClientId,
           client_secret: appConfig.githubClientSecret,
           code,
-          redirect_uri: `${appConfig.appOrigin}/v1/auth/github/callback`,
+          redirect_uri: `${appConfig.apiOrigin}/v1/auth/github/callback`,
         }),
       });
 
@@ -493,7 +493,7 @@ export const authRoutes: FastifyPluginAsync = async (fastify) => {
         tokenVersion: user.tokenVersion,
       });
       reply.setCookie('session', sessionToken, cookieOpts());
-      return reply.redirect(`${appConfig.appOrigin}/app`);
+      return reply.redirect(`${appConfig.appOrigin}/app?token=${encodeURIComponent(sessionToken)}`);
     } catch (err: any) {
       fastify.log.error(err, 'GitHub OAuth callback error');
       return reply.redirect(`${appConfig.appOrigin}/signin?error=github_callback_error`);

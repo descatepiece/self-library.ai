@@ -46,6 +46,14 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     headers.set('Content-Type', 'application/json');
   }
 
+  // Pass session token if available in storage (cross-site fallback)
+  if (typeof window !== 'undefined') {
+    const token = localStorage.getItem('selflib_token');
+    if (token && !headers.has('Authorization')) {
+      headers.set('Authorization', `Bearer ${token}`);
+    }
+  }
+
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
     headers,
