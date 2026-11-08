@@ -1,14 +1,32 @@
 import React, { useState } from 'react';
-import { Link } from 'wouter';
+import { Link, useLocation } from 'wouter';
+import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
-import { Check, ShieldCheck, Zap, Sparkles, HelpCircle, ArrowRight, Wallet } from 'lucide-react';
+import { FestiveBanner } from '../../components/shared/FestiveBanner';
+import { PaymentCheckoutModal } from '../../components/payment/PaymentCheckoutModal';
+import { FESTIVE_CONFIG } from '../../config/festive';
+import { Check, ShieldCheck, Zap, Sparkles, HelpCircle, ArrowRight, Wallet, Flame } from 'lucide-react';
 
 export const PricingPage: React.FC = () => {
+  const { user } = useAuth();
+  const [, setLocation] = useLocation();
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
+  const [checkoutPlan, setCheckoutPlan] = useState<'compatible' | 'max' | null>(null);
+
+  const handleSelectPlan = (planId: 'compatible' | 'max') => {
+    if (user) {
+      setCheckoutPlan(planId);
+    } else {
+      setLocation('/signup');
+    }
+  };
 
   return (
-    <div className="space-y-16 max-w-5xl mx-auto px-4 sm:px-6">
+    <div className="space-y-12 max-w-5xl mx-auto px-4 sm:px-6">
+      {/* Top Diwali & Festive Offer Banner */}
+      <FestiveBanner onUpgradeClick={() => handleSelectPlan('compatible')} />
+
       <div className="text-center space-y-3">
         <Badge variant="accent">Honest &amp; India-First Pricing</Badge>
         <h1 className="text-2xl sm:text-4xl font-semibold text-app-ink tracking-tight font-fraunces">
@@ -107,17 +125,25 @@ export const PricingPage: React.FC = () => {
             <div className="flex items-center justify-between">
               <h3 className="text-base font-semibold text-app-ink font-fraunces">Compatible Plus</h3>
               <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-blue-500/15 text-blue-500 font-semibold border border-blue-500/20">
-                Semester Pass
+                {FESTIVE_CONFIG.enabled ? '🪔 50% Diwali Off' : 'Semester Pass'}
               </span>
             </div>
 
-            <div className="flex items-baseline gap-1">
-              <span className="text-3xl font-bold font-mono text-app-ink">
-                ₹{billingCycle === 'monthly' ? '149' : '83'}
-              </span>
-              <span className="text-xs text-app-ink-secondary font-mono">
-                / month {billingCycle === 'yearly' && '(₹999 billed yearly)'}
-              </span>
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-1.5 text-xs text-app-ink-secondary">
+                <span className="line-through font-mono">₹{billingCycle === 'monthly' ? '299' : '1,999'}</span>
+                <span className="px-1.5 py-0.2 rounded text-[10px] bg-amber-500/20 text-amber-300 font-semibold font-mono">
+                  50% OFF
+                </span>
+              </div>
+              <div className="flex items-baseline gap-1">
+                <span className="text-3xl font-bold font-mono text-app-ink">
+                  ₹{billingCycle === 'monthly' ? '149' : '999'}
+                </span>
+                <span className="text-xs text-app-ink-secondary font-mono">
+                  {billingCycle === 'yearly' ? '/ year (₹83/mo)' : '/ month'}
+                </span>
+              </div>
             </div>
 
             <p className="text-xs text-app-ink-secondary leading-relaxed min-h-[32px]">
@@ -152,11 +178,14 @@ export const PricingPage: React.FC = () => {
             </ul>
           </div>
 
-          <Link href="/signup">
-            <Button variant="primary" size="md" className="w-full">
-              Get Compatible (₹{billingCycle === 'monthly' ? '149/mo' : '999/yr'})
-            </Button>
-          </Link>
+          <Button
+            variant="primary"
+            size="md"
+            className="w-full"
+            onClick={() => handleSelectPlan('compatible')}
+          >
+            Get Compatible (₹{billingCycle === 'monthly' ? '149/mo' : '999/yr'})
+          </Button>
         </div>
 
         {/* Tier 3: Max Scholar */}
@@ -165,17 +194,25 @@ export const PricingPage: React.FC = () => {
             <div className="flex items-center justify-between">
               <h3 className="text-base font-semibold text-app-ink font-fraunces">Max Scholar</h3>
               <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-purple-500/15 text-purple-400 font-semibold border border-purple-500/25">
-                UPSC / GATE Pass
+                {FESTIVE_CONFIG.enabled ? '🪔 50% Diwali Off' : 'UPSC / GATE Pass'}
               </span>
             </div>
 
-            <div className="flex items-baseline gap-1">
-              <span className="text-3xl font-bold font-mono text-app-ink">
-                ₹{billingCycle === 'monthly' ? '349' : '208'}
-              </span>
-              <span className="text-xs text-app-ink-secondary font-mono">
-                / month {billingCycle === 'yearly' && '(₹2,499 billed yearly)'}
-              </span>
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-1.5 text-xs text-app-ink-secondary">
+                <span className="line-through font-mono">₹{billingCycle === 'monthly' ? '699' : '4,999'}</span>
+                <span className="px-1.5 py-0.2 rounded text-[10px] bg-amber-500/20 text-amber-300 font-semibold font-mono">
+                  50% OFF
+                </span>
+              </div>
+              <div className="flex items-baseline gap-1">
+                <span className="text-3xl font-bold font-mono text-app-ink">
+                  ₹{billingCycle === 'monthly' ? '349' : '2,499'}
+                </span>
+                <span className="text-xs text-app-ink-secondary font-mono">
+                  {billingCycle === 'yearly' ? '/ year (₹208/mo)' : '/ month'}
+                </span>
+              </div>
             </div>
 
             <p className="text-xs text-app-ink-secondary leading-relaxed min-h-[32px]">
@@ -210,11 +247,14 @@ export const PricingPage: React.FC = () => {
             </ul>
           </div>
 
-          <Link href="/signup">
-            <Button variant="secondary" size="md" className="w-full hover:border-purple-400">
-              Upgrade to Max (₹{billingCycle === 'monthly' ? '349/mo' : '2,499/yr'})
-            </Button>
-          </Link>
+          <Button
+            variant="secondary"
+            size="md"
+            className="w-full hover:border-purple-400"
+            onClick={() => handleSelectPlan('max')}
+          >
+            Upgrade to Max (₹{billingCycle === 'monthly' ? '349/mo' : '2,499/yr'})
+          </Button>
         </div>
       </div>
 
@@ -250,6 +290,18 @@ export const PricingPage: React.FC = () => {
           All tiers are protected by strict tenant isolation. Your uploaded documents are never used to train public AI models.
         </p>
       </div>
+
+      {/* Realistic Indian Checkout Modal */}
+      <PaymentCheckoutModal
+        isOpen={checkoutPlan !== null}
+        planId={checkoutPlan || 'compatible'}
+        initialBillingCycle={billingCycle}
+        onClose={() => setCheckoutPlan(null)}
+        onSuccess={() => {
+          setCheckoutPlan(null);
+          setLocation('/app/settings');
+        }}
+      />
     </div>
   );
 };

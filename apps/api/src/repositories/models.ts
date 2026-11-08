@@ -193,4 +193,22 @@ export interface GeneratedNoteDoc {
   updatedAt: Date;
 }
 
+export interface PaymentDoc {
+  _id?: ObjectId;
+  ownerId: string;
+  orderId: string;
+  paymentId: string;
+  planId: 'compatible' | 'max';
+  billingCycle: 'monthly' | 'yearly';
+  amountPaise: number;
+  amountInr: number;
+  currency: string;
+  discountAppliedInr?: number;
+  promoCode?: string;
+  paymentMethod: string;
+  status: 'completed' | 'failed' | 'refunded';
+  receiptNumber: string;
+  createdAt: Date;
+}
+
 

@@ -34,6 +34,8 @@ export async function ensureIndexes(database: Db): Promise<void> {
   await database.collection('tests').createIndex({ ownerId: 1, libraryId: 1, createdAt: -1 });
   await database.collection('testAttempts').createIndex({ ownerId: 1, testId: 1 });
   await database.collection('generatedNotes').createIndex({ ownerId: 1, libraryId: 1, createdAt: -1 });
+  await database.collection('payments').createIndex({ ownerId: 1, createdAt: -1 });
+  await database.collection('payments').createIndex({ orderId: 1 }, { unique: true, sparse: true });
 
   await ensureAtlasSearchIndexes(database.collection('chunks'));
 }

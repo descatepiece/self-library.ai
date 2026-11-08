@@ -15,13 +15,25 @@ export interface PlanCatalogItem {
   id: 'free' | 'compatible' | 'max';
   name: string;
   badge?: string;
+  originalMonthlyInr?: number;
   priceMonthlyInr: number;
+  originalYearlyInr?: number;
   priceYearlyInr: number;
+  festiveDiscountPercent?: number;
   storageMb: number;
   storageDisplay: string;
   limits: PlanLimits;
   features: string[];
 }
+
+export const FESTIVE_CONFIG = {
+  enabled: true, // Can be set to false anytime after the festival to return to normal
+  name: 'Diwali & Festive Dhamaka',
+  badge: '🪔 Festive 50% OFF',
+  promoCode: 'DIWALI50',
+  discountPercent: 50,
+  bannerText: '🪔 Diwali Study Dhamaka: Flat 50% OFF on all Semester & Aspirant Passes! Auto-applied at checkout.',
+};
 
 function planEnvInt(key: string, fallback: number): number {
   const raw = process.env[key];
@@ -95,7 +107,9 @@ export const PLAN_CATALOG: PlanCatalogItem[] = [
     id: 'free',
     name: 'Free Student',
     badge: 'Starter',
+    originalMonthlyInr: 0,
     priceMonthlyInr: 0,
+    originalYearlyInr: 0,
     priceYearlyInr: 0,
     storageMb: 100,
     storageDisplay: '100 MB',
@@ -112,9 +126,12 @@ export const PLAN_CATALOG: PlanCatalogItem[] = [
   {
     id: 'compatible',
     name: 'Compatible Plus',
-    badge: 'Most Popular',
+    badge: FESTIVE_CONFIG.enabled ? '🪔 50% Diwali Off' : 'Most Popular',
+    originalMonthlyInr: 299,
     priceMonthlyInr: 149,
+    originalYearlyInr: 1999,
     priceYearlyInr: 999,
+    festiveDiscountPercent: 50,
     storageMb: 2048,
     storageDisplay: '2 GB (~50 Textbooks)',
     limits: COMPATIBLE_PLAN,
@@ -131,9 +148,12 @@ export const PLAN_CATALOG: PlanCatalogItem[] = [
   {
     id: 'max',
     name: 'Max Scholar',
-    badge: 'UPSC / GATE / Aspirant Pass',
+    badge: FESTIVE_CONFIG.enabled ? '🪔 50% Diwali Off' : 'UPSC / GATE / Aspirant Pass',
+    originalMonthlyInr: 699,
     priceMonthlyInr: 349,
+    originalYearlyInr: 4999,
     priceYearlyInr: 2499,
+    festiveDiscountPercent: 50,
     storageMb: 10240,
     storageDisplay: '10 GB (Full Syllabi)',
     limits: MAX_PLAN,

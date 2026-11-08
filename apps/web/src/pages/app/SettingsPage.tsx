@@ -9,6 +9,8 @@ import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Input } from '../../components/ui/Input';
 import { Dialog } from '../../components/ui/Dialog';
+import { FestiveBanner } from '../../components/shared/FestiveBanner';
+import { PaymentCheckoutModal } from '../../components/payment/PaymentCheckoutModal';
 import {
   Settings,
   Languages,
@@ -24,7 +26,23 @@ import {
   Sparkles,
   Check,
   Zap,
+  Receipt,
+  FileCheck,
 } from 'lucide-react';
+
+interface InvoiceHistoryItem {
+  id: string;
+  orderId: string;
+  paymentId: string;
+  planId: string;
+  billingCycle: string;
+  amountInr: number;
+  currency: string;
+  receiptNumber: string;
+  paymentMethod: string;
+  status: string;
+  date: string;
+}
 
 export const SettingsPage: React.FC = () => {
   const { user, updatePreferences, answerStyle, signOut, refreshProfile } = useAuth();
@@ -35,49 +53,35 @@ export const SettingsPage: React.FC = () => {
   );
   const [selectedStyle, setSelectedStyle] = useState<AnswerStyle>(answerStyle || 'short');
   const [quota, setQuota] = useState<UsageQuota | null>(null);
-  const [upgradingPlan, setUpgradingPlan] = useState<'compatible' | 'max' | null>(null);
+  const [checkoutPlan, setCheckoutPlan] = useState<'compatible' | 'max' | null>(null);
+  const [invoices, setInvoices] = useState<InvoiceHistoryItem[]>([]);
 
   // Destructive deletion dialog state
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [confirmInput, setConfirmInput] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
 
+  const loadQuotaAndInvoices = async () => {
+    const q = await api.getQuota();
+    setQuota(q);
+    try {
+      const res = await apiFetch<{ history: InvoiceHistoryItem[] }>('/v1/payments/history');
+      if (res?.history) {
+        setInvoices(res.history);
+      }
+    } catch {
+      // payments history optional
+    }
+  };
+
   useEffect(() => {
-    const loadQuota = async () => {
-      const q = await api.getQuota();
-      setQuota(q);
-    };
-    loadQuota();
+    loadQuotaAndInvoices();
   }, [user?.plan]);
 
-  const handleUpgradePlan = async (planId: 'compatible' | 'max') => {
-    setUpgradingPlan(planId);
-    try {
-      const order = await apiFetch<{ orderId: string; amount: number; planName: string }>('/v1/payments/create-order', {
-        method: 'POST',
-        body: JSON.stringify({ planId, billingCycle: 'monthly' }),
-      });
-
-      const verify = await apiFetch<{ ok: boolean; plan: string; message: string }>('/v1/payments/verify', {
-        method: 'POST',
-        body: JSON.stringify({
-          orderId: order.orderId,
-          paymentId: `pay_${Date.now()}`,
-          planId,
-        }),
-      });
-
-      if (verify.ok) {
-        showToast(verify.message || `Upgraded to ${planId.toUpperCase()}!`, 'success');
-        await refreshProfile();
-        const q = await api.getQuota();
-        setQuota(q);
-      }
-    } catch (err: any) {
-      showToast(err.message || 'Failed to complete plan upgrade', 'error');
-    } finally {
-      setUpgradingPlan(null);
-    }
+  const handleCheckoutSuccess = async () => {
+    await refreshProfile();
+    await loadQuotaAndInvoices();
+    setCheckoutPlan(null);
   };
 
   const handleSavePreferences = (e: React.FormEvent) => {
@@ -136,6 +140,9 @@ export const SettingsPage: React.FC = () => {
           Manage your account profile, study preferences, usage limits, and data privacy rights.
         </p>
       </div>
+
+      {/* Diwali & Festive Announcement Banner */}
+      <FestiveBanner onUpgradeClick={() => setCheckoutPlan(user?.plan === 'compatible' ? 'max' : 'compatible')} />
 
       {/* Preferences Section */}
       <div className="p-6 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-1 space-y-5">
@@ -282,18 +289,21 @@ export const SettingsPage: React.FC = () => {
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
                       <span className="font-semibold text-sm text-[var(--text)]">Compatible Plus</span>
-                      <span className="font-mono font-bold text-blue-500">₹149/mo</span>
+                      <div className="text-right">
+                        <span className="text-[10px] text-[var(--text-soft)] line-through mr-1 font-mono">₹299</span>
+                        <span className="font-mono font-bold text-blue-500">₹149/mo</span>
+                      </div>
                     </div>
                     <p className="text-[11px] text-[var(--text-soft)]">
                       2 GB Storage, 150 questions/day, 15 libraries, and 30 tests/month.
                     </p>
                   </div>
                   <button
-                    onClick={() => handleUpgradePlan('compatible')}
-                    disabled={upgradingPlan !== null}
-                    className="w-full py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)] font-semibold text-xs hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
+                    onClick={() => setCheckoutPlan('compatible')}
+                    className="w-full py-2.5 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)] font-semibold text-xs hover:opacity-90 transition-opacity cursor-pointer flex items-center justify-center gap-1.5"
                   >
-                    {upgradingPlan === 'compatible' ? 'Processing UPI/Card...' : 'Upgrade to Compatible (₹149)'}
+                    <Zap className="w-3.5 h-3.5" />
+                    <span>Upgrade to Compatible (₹149)</span>
                   </button>
                 </div>
               )}
@@ -305,20 +315,68 @@ export const SettingsPage: React.FC = () => {
                     <span className="font-semibold text-sm text-[var(--text)] flex items-center gap-1">
                       <Sparkles className="w-3 h-3 text-purple-400" /> Max Scholar Pass
                     </span>
-                    <span className="font-mono font-bold text-purple-400">₹349/mo</span>
+                    <div className="text-right">
+                      <span className="text-[10px] text-[var(--text-soft)] line-through mr-1 font-mono">₹699</span>
+                      <span className="font-mono font-bold text-purple-400">₹349/mo</span>
+                    </div>
                   </div>
                   <p className="text-[11px] text-[var(--text-soft)]">
                     10 GB Storage, 500 questions/day, 50 libraries, and high-reasoning AI.
                   </p>
                 </div>
                 <button
-                  onClick={() => handleUpgradePlan('max')}
-                  disabled={upgradingPlan !== null}
-                  className="w-full py-2 rounded-lg bg-purple-600 text-white font-semibold text-xs hover:bg-purple-700 transition-colors cursor-pointer disabled:opacity-50"
+                  onClick={() => setCheckoutPlan('max')}
+                  className="w-full py-2.5 rounded-lg bg-purple-600 text-white font-semibold text-xs hover:bg-purple-700 transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-md"
                 >
-                  {upgradingPlan === 'max' ? 'Processing UPI/Card...' : 'Upgrade to Max Scholar (₹349)'}
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Upgrade to Max Scholar (₹349)</span>
                 </button>
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* Invoice & Payment History */}
+        {invoices.length > 0 && (
+          <div className="pt-4 border-t border-[var(--border)] space-y-3">
+            <div className="flex items-center gap-2">
+              <Receipt className="w-4 h-4 text-[var(--primary)]" />
+              <h3 className="text-xs font-semibold text-[var(--text)] font-serif">
+                Payment History &amp; Official Receipts
+              </h3>
+            </div>
+
+            <div className="overflow-x-auto rounded-lg border border-[var(--border)]">
+              <table className="w-full text-[11px] text-left">
+                <thead className="bg-[var(--surface-2)] text-[var(--text-soft)] border-b border-[var(--border)]">
+                  <tr>
+                    <th className="py-2 px-3 font-medium">Receipt #</th>
+                    <th className="py-2 px-3 font-medium">Plan</th>
+                    <th className="py-2 px-3 font-medium">Method</th>
+                    <th className="py-2 px-3 font-medium">Amount</th>
+                    <th className="py-2 px-3 font-medium">Status</th>
+                    <th className="py-2 px-3 font-medium">Date</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border)] font-mono">
+                  {invoices.map((inv) => (
+                    <tr key={inv.id || inv.receiptNumber} className="hover:bg-[var(--surface-2)]/50">
+                      <td className="py-2 px-3 font-bold text-[var(--primary)]">{inv.receiptNumber}</td>
+                      <td className="py-2 px-3 uppercase text-[var(--text)]">{inv.planId}</td>
+                      <td className="py-2 px-3 uppercase text-[var(--text-soft)]">{inv.paymentMethod}</td>
+                      <td className="py-2 px-3 text-emerald-400 font-bold">₹{inv.amountInr}</td>
+                      <td className="py-2 px-3">
+                        <span className="px-1.5 py-0.5 rounded text-[9px] bg-emerald-500/15 text-emerald-400 font-sans font-semibold">
+                          Paid
+                        </span>
+                      </td>
+                      <td className="py-2 px-3 text-[var(--text-soft)]">
+                        {new Date(inv.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         )}
@@ -414,6 +472,14 @@ export const SettingsPage: React.FC = () => {
           </div>
         </div>
       </Dialog>
+
+      {/* Realistic Indian Checkout & Plan Activation Modal */}
+      <PaymentCheckoutModal
+        isOpen={checkoutPlan !== null}
+        planId={checkoutPlan || 'compatible'}
+        onClose={() => setCheckoutPlan(null)}
+        onSuccess={handleCheckoutSuccess}
+      />
     </div>
   );
 };
