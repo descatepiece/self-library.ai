@@ -97,12 +97,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         onClose={() => setPreviewDoc(null)}
         onAskDocument={handleAskDocument}
       />
-
-      {/* Global Session Expired Modal (DESIGN.md State #8) */}
-      <SessionExpiredModal
-        isOpen={isSessionExpired}
-        onClose={dismissExpiry}
-      />
     </div>
   );
 };

@@ -40,12 +40,25 @@ const isValidPassword = (password: string): boolean => password.length >= MIN_PA
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  // Instant persistent session recovery from device storage
   const [user, setUser] = useState<UserProfile | null>(() => {
-    if (isLiveApi()) return null;
-    const saved = localStorage.getItem('selflib_active_user');
-    return saved ? JSON.parse(saved) : null;
+    try {
+      const saved = typeof window !== 'undefined' ? localStorage.getItem('selflib_active_user') : null;
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
   });
-  const [isReady, setIsReady] = useState(!isLiveApi());
+
+  const [isReady, setIsReady] = useState(() => {
+    // If device already has stored user/token, it's ready immediately with 0 delay!
+    if (typeof window !== 'undefined') {
+      const hasUser = !!localStorage.getItem('selflib_active_user');
+      const hasToken = !!localStorage.getItem('selflib_token');
+      if (hasUser || hasToken) return true;
+    }
+    return !isLiveApi();
+  });
 
   const [answerStyle, setAnswerStyle] = useState<AnswerStyle>(() => {
     return (localStorage.getItem('selflib_default_style') as AnswerStyle) || 'short';
@@ -77,10 +90,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     api
       .getMe()
       .then((profile) => {
-        if (!cancelled) setUser(profile);
+        if (!cancelled && profile) {
+          setUser(profile);
+          localStorage.setItem('selflib_active_user', JSON.stringify(profile));
+        }
       })
-      .catch(() => {
-        if (!cancelled) setUser(null);
+      .catch((err) => {
+        // Only clear if the server explicitly confirmed the session is invalid (401)
+        if (!cancelled && err?.status === 401) {
+          localStorage.removeItem('selflib_token');
+          localStorage.removeItem('selflib_active_user');
+          setUser(null);
+        }
       })
       .finally(() => {
         if (!cancelled) setIsReady(true);
@@ -203,6 +224,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     if (typeof window !== 'undefined') {
       localStorage.removeItem('selflib_token');
+      localStorage.removeItem('selflib_active_user');
+      sessionStorage.clear();
     }
     setUser(null);
   };

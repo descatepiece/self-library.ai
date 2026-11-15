@@ -18,6 +18,29 @@ import {
 } from '../schemas/auth.schema';
 import { sendOtpEmail } from '../services/email';
 
+// High-security route-level rate limiting to prevent brute force & credential stuffing
+const authRateLimit = {
+  max: 5,
+  timeWindow: '1 minute',
+  errorResponseBuilder: () => ({
+    statusCode: 429,
+    error: 'Too Many Requests',
+    message: 'Too many authentication attempts. Please wait 1 minute before trying again to protect your account.',
+    code: 'RATE_LIMIT_EXCEEDED',
+  }),
+};
+
+const otpRateLimit = {
+  max: 3,
+  timeWindow: '1 minute',
+  errorResponseBuilder: () => ({
+    statusCode: 429,
+    error: 'Too Many Requests',
+    message: 'Too many OTP requests. Please wait 1 minute before requesting another code.',
+    code: 'RATE_LIMIT_EXCEEDED',
+  }),
+};
+
 function cookieOpts() {
   const isProd = appConfig.isProd();
   return {
@@ -26,13 +49,13 @@ function cookieOpts() {
     sameSite: (isProd ? 'none' : 'lax') as 'none' | 'lax',
     secure: isProd,
     domain: appConfig.cookieDomain || undefined,
-    maxAge: 60 * 60 * 24 * 7, // 7 days
+    maxAge: 60 * 60 * 24 * 365, // 1 year persistent login
   };
 }
 
 export const authRoutes: FastifyPluginAsync = async (fastify) => {
-  // SIGNUP
-  fastify.post('/auth/signup', async (request, reply) => {
+  // SIGNUP (Protected with 5 attempts / min)
+  fastify.post('/auth/signup', { config: { rateLimit: authRateLimit } }, async (request, reply) => {
     const body = parseWith(signUpSchema, request.body);
     const users = UsersRepository.fromDb(fastify.mongo);
     const audit = AuditLogsRepository.fromDb(fastify.mongo);
@@ -105,8 +128,8 @@ export const authRoutes: FastifyPluginAsync = async (fastify) => {
     };
   });
 
-  // SIGNIN (Password)
-  fastify.post('/auth/signin', async (request, reply) => {
+  // SIGNIN (Password - Protected with 5 attempts / min)
+  fastify.post('/auth/signin', { config: { rateLimit: authRateLimit } }, async (request, reply) => {
     const body = parseWith(signInSchema, request.body);
     const users = UsersRepository.fromDb(fastify.mongo);
     const audit = AuditLogsRepository.fromDb(fastify.mongo);
@@ -144,8 +167,8 @@ export const authRoutes: FastifyPluginAsync = async (fastify) => {
     };
   });
 
-  // EMAIL OTP - SEND
-  fastify.post('/auth/otp/send', async (request) => {
+  // EMAIL OTP - SEND (Strict limit: 3 requests / min to prevent email flooding)
+  fastify.post('/auth/otp/send', { config: { rateLimit: otpRateLimit } }, async (request) => {
     const body = parseWith(sendOtpSchema, request.body);
     const otps = OtpsRepository.fromDb(fastify.mongo);
 
@@ -162,8 +185,8 @@ export const authRoutes: FastifyPluginAsync = async (fastify) => {
     };
   });
 
-  // EMAIL OTP - VERIFY
-  fastify.post('/auth/otp/verify', async (request, reply) => {
+  // EMAIL OTP - VERIFY (Protected with 5 attempts / min)
+  fastify.post('/auth/otp/verify', { config: { rateLimit: authRateLimit } }, async (request, reply) => {
     const body = parseWith(verifyOtpSchema, request.body);
     const otps = OtpsRepository.fromDb(fastify.mongo);
     const users = UsersRepository.fromDb(fastify.mongo);
@@ -221,8 +244,8 @@ export const authRoutes: FastifyPluginAsync = async (fastify) => {
     };
   });
 
-  // GOOGLE LOGIN (Client-side Token Exchange / Test ID Token)
-  fastify.post('/auth/google', async (request, reply) => {
+  // GOOGLE LOGIN (Client-side Token Exchange - 15 attempts / min)
+  fastify.post('/auth/google', { config: { rateLimit: { max: 15, timeWindow: '1 minute' } } }, async (request, reply) => {
     const body = parseWith(googleAuthSchema, request.body);
     const users = UsersRepository.fromDb(fastify.mongo);
     const audit = AuditLogsRepository.fromDb(fastify.mongo);

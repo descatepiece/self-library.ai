@@ -36,6 +36,22 @@ import { DesignSystemPage } from './pages/dev/DesignSystemPage';
 import { StatesDevPage } from './pages/dev/StatesDevPage';
 import { AdminPage } from './pages/admin/AdminPage';
 import { I18nProvider } from './lib/i18n';
+import { useAuth } from './context/AuthContext';
+
+const RootRoute: React.FC = () => {
+  const { isAuthenticated, isReady } = useAuth();
+
+  // If already authenticated on this device, bypass landing and go straight to Dashboard!
+  if (isReady && isAuthenticated) {
+    return <Redirect to="/app" />;
+  }
+
+  return (
+    <PublicLayout>
+      <HomePage />
+    </PublicLayout>
+  );
+};
 
 export const App: React.FC = () => {
   return (
@@ -60,9 +76,7 @@ export const App: React.FC = () => {
 
             {/* Public Marketing Routes */}
             <Route path="/">
-              <PublicLayout>
-                <HomePage />
-              </PublicLayout>
+              <RootRoute />
             </Route>
 
             <Route path="/features">

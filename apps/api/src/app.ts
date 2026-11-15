@@ -53,7 +53,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
   await server.register(jwt, {
     secret: appConfig.authSecret,
     cookie: { cookieName: 'session', signed: false },
-    sign: { expiresIn: '7d' },
+    sign: { expiresIn: '365d' },
   });
   await server.register(rateLimit, {
     max: 100,

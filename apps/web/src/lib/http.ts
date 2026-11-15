@@ -70,9 +70,6 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   if (!response.ok) {
     const code = data?.error?.code || 'INTERNAL';
     const message = data?.error?.message || response.statusText || 'Request failed';
-    if (code === 'SESSION_EXPIRED' || (response.status === 401 && path !== '/v1/auth/signin' && path !== '/v1/auth/signup')) {
-      emitSessionExpired();
-    }
     throw new ApiError(code, message, response.status);
   }
 
