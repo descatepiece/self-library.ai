@@ -15,7 +15,7 @@ export interface FestiveConfig {
 }
 
 export const FESTIVE_CONFIG: FestiveConfig = {
-  enabled: true, // Set to false to disable festive look and return to standard theme anytime
+  enabled: false, // Set to false to disable festive look and return to standard theme anytime
   festivalName: 'Diwali & Festive Season',
   badgeText: '🪔 Diwali Dhamaka Offer',
   bannerTitle: 'Diwali Study Dhamaka: Flat 50% OFF on all Plans!',

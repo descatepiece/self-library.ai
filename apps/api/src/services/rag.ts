@@ -338,10 +338,33 @@ export async function runRagPipeline(
 
     const chunk = snippetMap.get(sIndex);
     if (chunk) {
+      const docName = docFilenameMap.get(chunk.documentId.toHexString()) || 'Uploaded Notes';
       citations.push({
         chunkId: chunk._id.toHexString(),
         documentId: chunk.documentId.toHexString(),
+        documentName: docName,
         page: chunk.page,
+        pageNumber: chunk.page,
+        snippet: chunk.text.slice(0, 200),
+      });
+    }
+  }
+
+  // Fallback: if LLM answered but emitted no [S1] citations, auto-cite the top
+  // retrieved chunks so the user always sees which PDF was used as the source.
+  if (citations.length === 0 && chunks.length > 0 && answerText.trim().length > 0) {
+    const seen = new Set<string>();
+    for (const chunk of chunks.slice(0, 3)) {
+      const docIdStr = chunk.documentId.toHexString();
+      if (seen.has(docIdStr)) continue;
+      seen.add(docIdStr);
+      const docName = docFilenameMap.get(docIdStr) || 'Uploaded Notes';
+      citations.push({
+        chunkId: chunk._id.toHexString(),
+        documentId: docIdStr,
+        documentName: docName,
+        page: chunk.page,
+        pageNumber: chunk.page,
         snippet: chunk.text.slice(0, 200),
       });
     }

@@ -108,7 +108,9 @@ export interface ConversationDoc {
 export interface MessageCitation {
   chunkId: string;
   documentId: string;
+  documentName?: string;
   page?: number;
+  pageNumber?: number;
   snippet: string;
 }
 

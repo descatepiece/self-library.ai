@@ -12,24 +12,28 @@ import { NotInNotesCard } from '../../components/states/NotInNotesCard';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus';
 import { useSlowNetwork } from '../../hooks/useSlowNetwork';
 import { useSessionGuard } from '../../hooks/useSessionGuard';
+import { API_BASE_URL } from '../../lib/api';
 import {
   Send,
-  Sparkles,
   ShieldCheck,
   RotateCcw,
   Copy,
   ThumbsUp,
   ThumbsDown,
   Check,
-  AlertCircle,
   FileText,
   Info,
-  Layers,
-  ChevronDown,
   Square,
   Clock,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
+
+/** Map frontend AnswerStyle → backend style param */
+function mapStyle(s: AnswerStyle): 'concise' | 'detailed' | 'explain-like-5' {
+  if (s === 'detailed') return 'detailed';
+  if (s === 'simple') return 'explain-like-5';
+  return 'concise';
+}
 
 export const AskYourNotesPage: React.FC = () => {
   const { user, answerStyle: defaultStyle } = useAuth();
@@ -51,6 +55,8 @@ export const AskYourNotesPage: React.FC = () => {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const stopTrackingRef = useRef<(() => void) | null>(null);
+  const conversationIdRef = useRef<string | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   // Sync draft to sessionStorage on every input change
   const handleInputChange = (val: string) => {
@@ -63,7 +69,6 @@ export const AskYourNotesPage: React.FC = () => {
     (d) => (!activeLibrary || d.libraryId === activeLibrary.id) && d.status === 'ready'
   );
 
-  // Sample initial conversational history
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'msg-initial',
@@ -82,8 +87,9 @@ export const AskYourNotesPage: React.FC = () => {
     const pending = sessionStorage.getItem('selflib_pending_query');
     if (pending) {
       sessionStorage.removeItem('selflib_pending_query');
-      handleSendQuery(pending);
+      void handleSendQuery(pending);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const scrollToBottom = () => {
@@ -94,13 +100,18 @@ export const AskYourNotesPage: React.FC = () => {
     scrollToBottom();
   }, [messages, isStreaming]);
 
-  const handleSendQuery = (textToSend?: string) => {
+  const handleSendQuery = async (textToSend?: string) => {
     const query = (textToSend || inputQuery).trim();
     if (!query || isStreaming) return;
 
+    if (!activeLibrary) {
+      showToast('Pehle ek Library select karo', 'error');
+      return;
+    }
+
     const userMessage: ChatMessage = {
-      id: `msg-${Date.now()}`,
-      conversationId: 'conv-1',
+      id: `msg-u-${Date.now()}`,
+      conversationId: conversationIdRef.current || 'conv-new',
       role: 'user',
       content: query,
       language,
@@ -117,169 +128,153 @@ export const AskYourNotesPage: React.FC = () => {
     if (stopTrackingRef.current) stopTrackingRef.current();
     stopTrackingRef.current = startSlowTracking();
 
-    const queryLower = query.toLowerCase();
+    // Add a streaming placeholder assistant message immediately
+    const assistantMsgId = `msg-a-${Date.now()}`;
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: assistantMsgId,
+        conversationId: conversationIdRef.current || 'conv-new',
+        role: 'assistant',
+        content: '',
+        citations: [],
+        grounded: true,
+        createdAt: new Date().toISOString(),
+      },
+    ]);
 
-    // Check for out-of-scope queries (e.g. general trivia, cricket, movies)
-    const isOutOfScope =
-      queryLower.includes('cricket') ||
-      queryLower.includes('movie') ||
-      queryLower.includes('weather') ||
-      queryLower.includes('capital of') ||
-      queryLower.includes('president of') ||
-      queryLower.includes('ipl');
+    // Build request body
+    const reqBody: Record<string, unknown> = {
+      libraryId: activeLibrary.id,
+      question: query,
+      mode,
+      answerLanguage: language,
+      style: mapStyle(answerStyle),
+    };
+    if (conversationIdRef.current) {
+      reqBody.conversationId = conversationIdRef.current;
+    }
+    if (selectedFileScope !== 'all') {
+      reqBody.documentIds = [selectedFileScope];
+    }
 
-    const isHookeQuery = queryLower.includes('hooke') || queryLower.includes('elastic') || queryLower.includes('young');
-    const isPoissonQuery = queryLower.includes('poisson') || queryLower.includes('ratio');
-    const isHistoryQuery = queryLower.includes('curzon') || queryLower.includes('partition') || queryLower.includes('bengal') || queryLower.includes('swadeshi');
+    // Build auth headers — include stored token if present (cookie is primary)
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      Accept: 'text/event-stream',
+    };
+    const storedToken =
+      typeof window !== 'undefined' ? localStorage.getItem('selflib_token') : null;
+    if (storedToken) headers['Authorization'] = `Bearer ${storedToken}`;
 
-    setTimeout(() => {
-      let botResponse: ChatMessage;
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
 
-      if (isOutOfScope) {
-        if (mode === 'strict') {
-          // PROMPTS.md strict refusal rule
-          botResponse = {
-            id: `msg-${Date.now() + 1}`,
-            conversationId: 'conv-1',
-            role: 'assistant',
-            content:
-              language === 'hinglish'
-                ? 'Ye answer aapke uploaded notes me nahi mila.\n\nStrict Mode on hai taaki exams ke time koi bahar ki galat information na aaye. Aap kisi related topic ke baare me puch sakte hain ya check karein ki kya ye topic kisi doosri uploaded file me hai.'
-                : language === 'hi'
-                ? 'यह उत्तर आपके अपलोड किए गए नोट्स में नहीं मिला।\n\nसख्त मोड (Strict Mode) चालू है: परीक्षा में गलत उत्तरों से बचने के लिए बाहर का ज्ञान अवरुद्ध है। कृपया किसी संबंधित विषय पर पूछें।'
-                : language === 'mr'
-                ? 'हे उत्तर तुमच्या अपलोड केलेल्या नोट्समध्ये सापडले नाही.\n\nकठोर मोड चालू असल्यामुळे बाहेरील माहिती ब्लॉक केली आहे. कृपया संबंधित विषयाबद्दल विचारा.'
-                : language === 'kn'
-                ? 'ಈ ಮಾಹಿತಿಯು ನಿಮ್ಮ ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ನೋಟ್ಸ್‌ಗಳಲ್ಲಿ ಕಂಡುಬಂದಿಲ್ಲ. ಪರೀಕ್ಷಾ ಸುರಕ್ಷತೆಗಾಗಿ ಹೊರಗಿನ ಮಾಹಿತಿಯನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ. ದಯವಿಟ್ಟು ಸಂಬಂಧಿತ ಪ್ರಶ್ನೆ ಕೇಳಿ.'
-                : 'I couldn\'t find that answer in your notes.\n\nStrict Mode is active: external knowledge is refused to prevent exam hallucination. Try asking about a related topic or check if the concept is in another uploaded document.',
-            citations: [],
-            grounded: false,
-            isRefusal: true,
-            createdAt: new Date().toISOString(),
-          };
-        } else {
-          botResponse = {
-            id: `msg-${Date.now() + 1}`,
-            conversationId: 'conv-1',
-            role: 'assistant',
-            content:
-              'Notes ke bahar se (not from your notes):\nThis topic was not located in your notes, but general information indicates that this falls outside your current study curriculum.',
-            citations: [],
-            grounded: false,
-            isRefusal: false,
-            createdAt: new Date().toISOString(),
-          };
-        }
-      } else if (isHookeQuery) {
-        const citation1: Citation = {
-          chunkId: 'chunk-1',
-          documentId: 'doc-1',
-          documentName: 'Physics_Sem3_Elasticity.pdf',
-          pageNumber: 14,
-          snippet:
-            'Hooke’s Law states that within elastic limits, stress is directly proportional to strain (σ = E · ε), where E is Young’s Modulus of elasticity.',
-          score: 0.92,
-        };
+    try {
+      const res = await fetch(`${API_BASE_URL}/v1/chat`, {
+        method: 'POST',
+        credentials: 'include',
+        headers,
+        body: JSON.stringify(reqBody),
+        signal: ctrl.signal,
+      });
 
-        const answerText =
-          language === 'hinglish'
-            ? 'Notes ke page 14 ke mutabiq, Hooke’s Law state karta hai ki elastic limits ke andar stress is directly proportional to strain:' +
-              '\n\n$$\\sigma = E \\cdot \\varepsilon$$\n\n' +
-              'Yahan:\n' +
-              '• $\\sigma$ = Stress (प्रतिबल)\n' +
-              '• $\\varepsilon$ = Strain (विकृति)\n' +
-              '• $E$ = Young’s Modulus of Elasticity jo material ki tensile stiffness represent karta hai.'
-            : language === 'hi'
-            ? 'नोट्स के पृष्ठ 14 के अनुसार, प्रत्यास्थता सीमा के भीतर प्रतिबल विकृति के समानुपाती होता है (σ = E · ε)। यहाँ E यंग प्रत्यास्थता गुणांक है जो पदार्थ की कठोरता को मापता है।'
-            : language === 'mr'
-            ? 'नोट्समधील पृष्ठ 14 नुसार, लवचिकतेच्या मर्यादेत स्ट्रेस हा स्ट्रेनच्या थेट प्रमाणात असतो (σ = E · ε). E हा Young’s Modulus दर्शवतो.'
-            : 'According to your notes (page 14), Hooke’s Law states that within elastic limits, stress is directly proportional to strain (σ = E · ε), where E represents Young’s Modulus of elasticity.';
-
-        botResponse = {
-          id: `msg-${Date.now() + 1}`,
-          conversationId: 'conv-1',
-          role: 'assistant',
-          content: answerText,
-          citations: [citation1],
-          grounded: true,
-          createdAt: new Date().toISOString(),
-        };
-      } else if (isPoissonQuery) {
-        const citation2: Citation = {
-          chunkId: 'chunk-2',
-          documentId: 'doc-2',
-          documentName: 'Material_Constants_Handwritten.png',
-          pageNumber: 1,
-          snippet:
-            'Poisson’s ratio (ν) = Lateral Strain / Longitudinal Strain. For standard engineering metals, ν typically ranges between 0.25 and 0.35.',
-          score: 0.88,
-        };
-
-        botResponse = {
-          id: `msg-${Date.now() + 1}`,
-          conversationId: 'conv-1',
-          role: 'assistant',
-          content:
-            language === 'hinglish'
-              ? 'Aapke handwritten notes ke mutabiq:\n\nPoisson’s Ratio (ν) lateral strain aur longitudinal strain ka ratio hota hai. Standard engineering metals ke liye iski value aam taur par **0.25 se 0.35** ke beech hoti hai.'
-              : 'According to your handwritten notes, Poisson’s Ratio (ν) is the ratio of lateral strain to longitudinal strain. For engineering metals, it typically ranges between 0.25 and 0.35.',
-          citations: [citation2],
-          grounded: true,
-          createdAt: new Date().toISOString(),
-        };
-      } else if (isHistoryQuery) {
-        const citation3: Citation = {
-          chunkId: 'chunk-3',
-          documentId: 'doc-3',
-          documentName: 'Swadeshi_Movement_1905.docx',
-          pageNumber: 12,
-          snippet:
-            'Lord Curzon issued the order dividing the province of Bengal on 19 July 1905. It formally took effect on 16 October 1905 as a day of national mourning.',
-          score: 0.94,
-        };
-
-        botResponse = {
-          id: `msg-${Date.now() + 1}`,
-          conversationId: 'conv-1',
-          role: 'assistant',
-          content:
-            language === 'hinglish'
-              ? 'UPSC History notes ke page 12 ke mutabiq:\n\nLord Curzon ne 19 July 1905 ko Bengal partition order announce kiya tha, jo 16 October 1905 ko officially lagu hua. Iske virodh me Swadeshi and Boycott movement shuru hua tha.'
-              : 'According to your notes (page 12), Lord Curzon announced the Partition of Bengal on 19 July 1905, which came into effect on 16 October 1905, sparking the Swadeshi Movement.',
-          citations: [citation3],
-          grounded: true,
-          createdAt: new Date().toISOString(),
-        };
-      } else {
-        // Generic notes grounding retrieval response
-        const fallbackDoc = readyDocs[0];
-        const citationGen: Citation = {
-          chunkId: 'chunk-gen',
-          documentId: fallbackDoc?.id || 'doc-1',
-          documentName: fallbackDoc?.filename || 'Uploaded Notes',
-          pageNumber: 1,
-          snippet: fallbackDoc?.extractedSnippet || 'Retrieved verified passage from student notes.',
-          score: 0.85,
-        };
-
-        botResponse = {
-          id: `msg-${Date.now() + 1}`,
-          conversationId: 'conv-1',
-          role: 'assistant',
-          content:
-            language === 'hinglish'
-              ? `Aapke notes (${fallbackDoc?.filename || 'selected library'}) ke mutabiq is vishay par relevant content mil gaya hai.\n\n${fallbackDoc?.extractedSnippet || 'Notes point to syllabus fundamentals.'}`
-              : `Based on your uploaded material (${fallbackDoc?.filename || 'library'}):\n\n${fallbackDoc?.extractedSnippet || 'Relevant study notes verified.'}`,
-          citations: [citationGen],
-          grounded: true,
-          createdAt: new Date().toISOString(),
-        };
+      if (!res.ok || !res.body) {
+        const errJson = await res.json().catch(() => ({ message: `Server error ${res.status}` }));
+        throw new Error(
+          errJson?.error?.message || errJson?.message || `Server error ${res.status}`
+        );
       }
 
-      setMessages((prev) => [...prev, botResponse]);
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let fullText = '';
+
+      // eslint-disable-next-line no-constant-condition
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          const jsonStr = line.slice(6).trim();
+          if (!jsonStr) continue;
+
+          let event: any;
+          try {
+            event = JSON.parse(jsonStr);
+          } catch {
+            continue;
+          }
+
+          if (event.type === 'token') {
+            fullText += event.token as string;
+            setMessages((prev) =>
+              prev.map((m) => (m.id === assistantMsgId ? { ...m, content: fullText } : m))
+            );
+          } else if (event.type === 'done') {
+            if (event.conversationId) {
+              conversationIdRef.current = event.conversationId as string;
+            }
+            const citations: Citation[] = ((event.citations as any[]) || []).map((c: any) => ({
+              chunkId: c.chunkId as string,
+              documentId: c.documentId as string,
+              documentName: (c.documentName as string) || 'Uploaded Notes',
+              pageNumber: (c.pageNumber as number) ?? (c.page as number) ?? 1,
+              snippet: (c.snippet as string) || '',
+              score: c.score as number | undefined,
+            }));
+            const isRefusal = event.grounded === false;
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantMsgId
+                  ? {
+                      ...m,
+                      content: fullText,
+                      citations,
+                      grounded: (event.grounded as boolean) ?? true,
+                      isRefusal,
+                      conversationId:
+                        (event.conversationId as string) || m.conversationId,
+                    }
+                  : m
+              )
+            );
+          } else if (event.type === 'error') {
+            throw new Error(
+              (event.error as any)?.message || 'Stream error from server'
+            );
+          }
+        }
+      }
+    } catch (err: any) {
+      if (err?.name === 'AbortError') {
+        // User stopped — keep whatever text was already streamed
+        return;
+      }
+      const msg: string = (err?.message as string) || 'Chat failed. Please try again.';
+      showToast(msg, 'error');
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === assistantMsgId ? { ...m, content: `❌ ${msg}`, grounded: false } : m
+        )
+      );
+    } finally {
       setIsStreaming(false);
+      abortRef.current = null;
       if (stopTrackingRef.current) stopTrackingRef.current();
-    }, 700);
+    }
+  };
+
+  const handleStop = () => {
+    abortRef.current?.abort();
+    setIsStreaming(false);
+    if (stopTrackingRef.current) stopTrackingRef.current();
   };
 
   const handleCopy = (id: string, text: string) => {
@@ -423,8 +418,15 @@ export const AskYourNotesPage: React.FC = () => {
                 )}
               </div>
 
-              {/* Message text with whitespace and formatting */}
-              <div className="whitespace-pre-line font-sans">{msg.content}</div>
+              {/* Message text */}
+              <div className="whitespace-pre-line font-sans">
+                {msg.content}
+                {/* Blinking cursor while streaming this message */}
+                {isStreaming && msg.role === 'assistant' && msg.content !== '' &&
+                  messages[messages.length - 1]?.id === msg.id && (
+                    <span className="inline-block w-2 h-3 ml-0.5 bg-current animate-pulse" />
+                  )}
+              </div>
 
               {msg.isRefusal && (
                 <NotInNotesCard
@@ -477,7 +479,10 @@ export const AskYourNotesPage: React.FC = () => {
                       <span className="text-[10px]">Copy</span>
                     </button>
                     <button
-                      onClick={() => handleSendQuery(messages[messages.length - 2]?.content || '')}
+                      onClick={() => {
+                        const lastUser = messages.filter((m) => m.role === 'user').slice(-1)[0];
+                        if (lastUser) void handleSendQuery(lastUser.content);
+                      }}
                       aria-label="Regenerate answer"
                       className="p-1 rounded hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors flex items-center gap-1 cursor-pointer"
                       title="Regenerate response"
@@ -517,7 +522,7 @@ export const AskYourNotesPage: React.FC = () => {
           </motion.div>
         ))}
 
-        {isStreaming && (
+        {isStreaming && messages[messages.length - 1]?.content === '' && (
           <div className="flex items-center gap-2 text-xs text-[var(--text-soft)] p-3 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] w-fit font-mono">
             <span className="w-2 h-2 rounded-full bg-[var(--primary)] animate-ping" />
             <span>Retrieving chunks via Reciprocal Rank Fusion &amp; generating grounded response...</span>
@@ -532,7 +537,7 @@ export const AskYourNotesPage: React.FC = () => {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            handleSendQuery();
+            void handleSendQuery();
           }}
           className="flex items-center gap-2"
         >
@@ -559,10 +564,7 @@ export const AskYourNotesPage: React.FC = () => {
               type="button"
               variant="outline"
               size="md"
-              onClick={() => {
-                setIsStreaming(false);
-                if (stopTrackingRef.current) stopTrackingRef.current();
-              }}
+              onClick={handleStop}
               icon={<Square className="w-3.5 h-3.5 text-[var(--danger)]" />}
             >
               Stop
@@ -607,4 +609,3 @@ export const AskYourNotesPage: React.FC = () => {
     </div>
   );
 };
-

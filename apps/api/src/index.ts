@@ -6,6 +6,7 @@ import { connectMongo, closeMongo } from './lib/mongo';
 import { getStorageProvider } from './providers/storage';
 import { buildApp } from './app';
 import { logger } from './lib/logger';
+import { startEmbeddedWorker, stopEmbeddedWorker } from './jobs/embedded-worker';
 
 async function main() {
   const db = await connectMongo();
@@ -15,7 +16,12 @@ async function main() {
     logger: true,
   });
 
+  // Start the ingest worker in-process so uploaded PDFs are processed
+  // even on single-dyno hosting (Render free tier).
+  startEmbeddedWorker(db);
+
   const shutdown = async () => {
+    await stopEmbeddedWorker();
     await server.close();
     await closeMongo();
     process.exit(0);
