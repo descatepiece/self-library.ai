@@ -74,11 +74,25 @@ export const chatRoutes: FastifyPluginAsync = async (fastify) => {
     const isSse = request.headers.accept?.includes('text/event-stream');
 
     if (isSse) {
-      reply.raw.writeHead(200, {
-        'Content-Type': 'text/event-stream',
-        'Cache-Control': 'no-cache',
+      reply.hijack();
+
+      const origin = request.headers.origin;
+      const sseHeaders: Record<string, string> = {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
         Connection: 'keep-alive',
-      });
+        'X-Accel-Buffering': 'no',
+      };
+
+      if (origin) {
+        sseHeaders['Access-Control-Allow-Origin'] = origin;
+        sseHeaders['Access-Control-Allow-Credentials'] = 'true';
+        sseHeaders['Vary'] = 'Origin';
+      } else {
+        sseHeaders['Access-Control-Allow-Origin'] = '*';
+      }
+
+      reply.raw.writeHead(200, sseHeaders);
 
       try {
         const result = await runRagPipeline(

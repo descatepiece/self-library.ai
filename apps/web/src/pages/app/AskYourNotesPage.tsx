@@ -12,7 +12,7 @@ import { NotInNotesCard } from '../../components/states/NotInNotesCard';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus';
 import { useSlowNetwork } from '../../hooks/useSlowNetwork';
 import { useSessionGuard } from '../../hooks/useSessionGuard';
-import { API_BASE_URL } from '../../lib/api';
+import { API_BASE_URL, apiFetch } from '../../lib/http';
 import {
   Send,
   ShieldCheck,
@@ -286,13 +286,57 @@ export const AskYourNotesPage: React.FC = () => {
         // User stopped — keep whatever text was already streamed
         return;
       }
-      const msg: string = (err?.message as string) || 'Chat failed. Please try again.';
-      showToast(msg, 'error');
-      setMessages((prev) =>
-        prev.map((m) =>
-          m.id === assistantMsgId ? { ...m, content: `❌ ${msg}`, grounded: false } : m
-        )
-      );
+
+      // Resilient fallback: If SSE streaming was blocked or failed, fetch via standard JSON endpoint
+      try {
+        const jsonRes = await apiFetch<{
+          conversationId: string;
+          answer: string;
+          citations: any[];
+          grounded: boolean;
+        }>('/v1/chat', {
+          method: 'POST',
+          body: JSON.stringify(reqBody),
+        });
+
+        if (jsonRes.conversationId) {
+          conversationIdRef.current = jsonRes.conversationId;
+        }
+
+        const citations: Citation[] = ((jsonRes.citations as any[]) || []).map((c: any) => ({
+          chunkId: c.chunkId as string,
+          documentId: c.documentId as string,
+          documentName: (c.documentName as string) || 'Uploaded Notes',
+          pageNumber: (c.pageNumber as number) ?? (c.page as number) ?? 1,
+          snippet: (c.snippet as string) || '',
+          score: c.score as number | undefined,
+        }));
+
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === assistantMsgId
+              ? {
+                  ...m,
+                  content: jsonRes.answer,
+                  citations,
+                  grounded: (jsonRes.grounded as boolean) ?? true,
+                  isRefusal: jsonRes.grounded === false,
+                  conversationId: jsonRes.conversationId || m.conversationId,
+                }
+              : m
+          )
+        );
+        return;
+      } catch (fallbackErr: any) {
+        const msg: string =
+          (fallbackErr?.message as string) || (err?.message as string) || 'Chat failed. Please try again.';
+        showToast(msg, 'error');
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === assistantMsgId ? { ...m, content: `❌ ${msg}`, grounded: false } : m
+          )
+        );
+      }
     } finally {
       setIsStreaming(false);
       abortRef.current = null;
