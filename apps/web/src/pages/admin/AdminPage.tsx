@@ -133,7 +133,7 @@ export const AdminPage: React.FC = () => {
   // Model configuration state
   const [modelConfig, setModelConfig] = useState<ModelConfig>({
     provider: 'hybrid',
-    geminiModel: 'gemini-3.8-flash',
+    geminiModel: 'gemini-2.5-flash',
     ollamaModel: 'llama3.1',
     ollamaBaseUrl: 'http://localhost:11434',
     anthropicModel: 'claude-sonnet-4-20250514',
@@ -757,10 +757,10 @@ export const AdminPage: React.FC = () => {
                       onChange={(e) => setModelConfig({ ...modelConfig, geminiModel: e.target.value })}
                       className="w-full p-2.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs text-[var(--text)] focus:outline-none focus:border-[var(--primary)] font-mono"
                     >
-                      <option value="gemini-3.8-flash">gemini-3.8-flash (Recommended, Active)</option>
-                      <option value="gemini-2.5-flash">gemini-2.5-flash (Standard)</option>
-                      <option value="gemini-2.0-flash">gemini-2.0-flash (Fast)</option>
-                      <option value="gemini-1.5-flash">gemini-1.5-flash (Legacy)</option>
+                      <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended, Fast &amp; Stable)</option>
+                      <option value="gemini-2.0-flash">gemini-2.0-flash (Ultra-Fast Free Tier)</option>
+                      <option value="gemini-1.5-flash">gemini-1.5-flash (Standard)</option>
+                      <option value="gemini-3.8-flash">gemini-3.8-flash (Preview, High Demand)</option>
                     </select>
                   </div>
 

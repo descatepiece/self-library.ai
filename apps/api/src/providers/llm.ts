@@ -152,11 +152,11 @@ export class GeminiLlmProvider implements LlmProvider {
 
   constructor(apiKey = appConfig.geminiApiKey, model = appConfig.geminiModel) {
     this.apiKey = apiKey;
-    this.model = model || 'gemini-3.8-flash';
+    this.model = model || 'gemini-2.5-flash';
   }
 
-  private buildBody(prompt: LlmPrompt) {
-    const isFlash38 = this.model.includes('3.8');
+  private buildBody(prompt: LlmPrompt, modelName: string) {
+    const isFlash38 = modelName.includes('3.8');
     return {
       contents: [{ role: 'user', parts: [{ text: prompt.user }] }],
       systemInstruction: prompt.system ? { parts: [{ text: prompt.system }] } : undefined,
@@ -173,36 +173,76 @@ export class GeminiLlmProvider implements LlmProvider {
       throw new AppError(ErrorCode.SERVICE_UNAVAILABLE, 'Gemini API key is not configured');
     }
 
-    const url = `${this.baseUrl}/${this.model}:generateContent?key=${this.apiKey}`;
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(this.buildBody(prompt)),
-    });
+    // Candidate fallback models to try if the primary model hits temporary 503 high demand or 429 quota
+    const candidateModels = Array.from(
+      new Set([this.model, 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-flash-8b'])
+    );
 
-    if (!res.ok) {
-      const err = await res.text().catch(() => '');
-      let errorDetail = err;
+    let lastErrorDetail = '';
+    let lastStatus = 500;
+
+    for (let i = 0; i < candidateModels.length; i++) {
+      const targetModel = candidateModels[i];
+      const url = `${this.baseUrl}/${targetModel}:generateContent?key=${this.apiKey}`;
+
       try {
-        const parsed = JSON.parse(err);
-        errorDetail = parsed.error?.message || err;
-      } catch {
-        // ignore
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(this.buildBody(prompt, targetModel)),
+        });
+
+        if (res.ok) {
+          const data = (await res.json()) as any;
+          const text = data.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+          const inputTokens =
+            data.usageMetadata?.promptTokenCount ??
+            Math.ceil((prompt.system.length + prompt.user.length) / 4);
+          const outputTokens = data.usageMetadata?.candidatesTokenCount ?? Math.ceil(text.length / 4);
+
+          if (targetModel !== this.model) {
+            log.info(
+              { originalModel: this.model, fallbackModel: targetModel },
+              '[Gemini] Candidate model succeeded after primary returned high-demand/error'
+            );
+          }
+
+          return { text, inputTokens, outputTokens };
+        }
+
+        lastStatus = res.status;
+        const err = await res.text().catch(() => '');
+        try {
+          const parsed = JSON.parse(err);
+          lastErrorDetail = parsed.error?.message || err;
+        } catch {
+          lastErrorDetail = err;
+        }
+
+        // If 503 (high demand), 429 (rate-limited), or 404 (model not found), fall back to next model
+        if (res.status === 503 || res.status === 429 || res.status === 404) {
+          log.warn(
+            { status: res.status, model: targetModel, err: lastErrorDetail },
+            `[Gemini] Model ${targetModel} returned ${res.status}; attempting next available candidate model`
+          );
+          await new Promise((r) => setTimeout(r, 350));
+          continue;
+        }
+
+        // For other client errors (e.g. 400 Bad Request, 403 Forbidden), break early
+        break;
+      } catch (fetchErr: any) {
+        lastErrorDetail = fetchErr?.message || 'fetch failed';
+        log.warn({ err: lastErrorDetail, model: targetModel }, '[Gemini] Fetch failed; attempting next candidate');
       }
-      log.error({ status: res.status, err: errorDetail }, 'Gemini API generate failed');
-      throw new AppError(ErrorCode.AI_UNAVAILABLE, `Gemini API error (${res.status}): ${errorDetail}`);
     }
 
-    const data = (await res.json()) as any;
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
-    const inputTokens = data.usageMetadata?.promptTokenCount ?? Math.ceil((prompt.system.length + prompt.user.length) / 4);
-    const outputTokens = data.usageMetadata?.candidatesTokenCount ?? Math.ceil(text.length / 4);
-
-    return { text, inputTokens, outputTokens };
+    log.error({ status: lastStatus, err: lastErrorDetail }, 'All Gemini candidate models failed');
+    throw new AppError(ErrorCode.AI_UNAVAILABLE, `Gemini API error (${lastStatus}): ${lastErrorDetail}`);
   }
 
   async stream(prompt: LlmPrompt, onToken: (token: string) => Promise<void> | void): Promise<LlmResponse> {
-    // Generate with thinkingBudget 0 for sub-3-second response and stream tokens smoothly
+    // Generate with resilient model fallback and stream tokens smoothly
     const gen = await this.generate(prompt);
     const tokens = gen.text.match(/\S+|\s+/g) || [gen.text];
     for (const tok of tokens) {
@@ -384,7 +424,7 @@ let activeLlmProvider: LlmProvider | null = null;
 
 let currentModelConfig: DynamicModelConfig = {
   provider: (appConfig.llmProvider as any) || 'hybrid',
-  geminiModel: appConfig.geminiModel || 'gemini-1.5-flash',
+  geminiModel: appConfig.geminiModel || 'gemini-2.5-flash',
   geminiApiKey: appConfig.geminiApiKey,
   ollamaModel: appConfig.ollamaModel || 'llama3.1',
   ollamaBaseUrl: appConfig.ollamaBaseUrl || 'http://localhost:11434',
