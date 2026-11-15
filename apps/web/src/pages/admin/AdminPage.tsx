@@ -111,9 +111,11 @@ interface ClusterStats {
 interface ModelConfig {
   provider: 'hybrid' | 'gemini' | 'ollama' | 'anthropic';
   geminiModel: string;
+  geminiApiKey?: string;
   ollamaModel: string;
   ollamaBaseUrl: string;
   anthropicModel: string;
+  anthropicApiKey?: string;
   temperature: number;
 }
 
@@ -757,8 +759,31 @@ export const AdminPage: React.FC = () => {
                     >
                       <option value="gemini-1.5-flash">gemini-1.5-flash (Fast, 15 RPM Free Tier)</option>
                       <option value="gemini-1.5-pro">gemini-1.5-pro (High reasoning)</option>
+                      <option value="gemini-2.0-flash">gemini-2.0-flash (Newest Fast)</option>
                       <option value="gemini-2.0-flash-exp">gemini-2.0-flash-exp (Experimental)</option>
                     </select>
+                  </div>
+
+                  {/* Gemini API Key */}
+                  <div className="space-y-1.5">
+                    <label className="text-[var(--text-soft)] font-medium flex items-center justify-between">
+                      <span>Google Gemini API Key:</span>
+                      <a
+                        href="https://aistudio.google.com/app/apikey"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-[var(--primary)] hover:underline text-[10px]"
+                      >
+                        Get Free Key &rarr;
+                      </a>
+                    </label>
+                    <input
+                      type="password"
+                      placeholder="AIzaSy... (or set via server ENV)"
+                      value={modelConfig.geminiApiKey || ''}
+                      onChange={(e) => setModelConfig({ ...modelConfig, geminiApiKey: e.target.value })}
+                      className="w-full p-2.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs text-[var(--text)] focus:outline-none focus:border-[var(--primary)] font-mono"
+                    />
                   </div>
 
                   {/* Ollama Model Selector */}

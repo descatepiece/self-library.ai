@@ -180,14 +180,39 @@ export const liveApi = {
       }),
     });
 
-    const put = await fetch(init.uploadUrl, {
-      method: 'PUT',
-      credentials: 'include',
-      headers: { 'Content-Type': mime },
-      body: file,
-    });
-    if (!put.ok && put.status !== 204) {
-      throw new Error(`Upload to storage failed (${put.status})`);
+    // Determine upload destination: relative or backend path goes through apiFetch for auth & correct host
+    let uploadTarget = init.uploadUrl;
+    if (uploadTarget.startsWith('http://') || uploadTarget.startsWith('https://')) {
+      try {
+        const u = new URL(uploadTarget);
+        if (
+          u.hostname === 'localhost' ||
+          u.hostname === '127.0.0.1' ||
+          uploadTarget.includes('/v1/uploads/blob/')
+        ) {
+          uploadTarget = u.pathname + u.search;
+        }
+      } catch {
+        // preserve uploadTarget
+      }
+    }
+
+    if (uploadTarget.startsWith('/')) {
+      await apiFetch(uploadTarget, {
+        method: 'PUT',
+        headers: { 'Content-Type': mime },
+        body: file,
+      });
+    } else {
+      // External presigned cloud storage (Cloudflare R2 / AWS S3)
+      const put = await fetch(uploadTarget, {
+        method: 'PUT',
+        headers: { 'Content-Type': mime },
+        body: file,
+      });
+      if (!put.ok && put.status !== 204) {
+        throw new Error(`Upload to storage failed (${put.status})`);
+      }
     }
 
     const completed = await apiFetch(`/v1/uploads/${init.documentId}/complete`, {

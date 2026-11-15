@@ -3,11 +3,15 @@ function resolveApiBaseUrl(): string {
   const isBrowser = typeof window !== 'undefined';
   const isLocalHost = isBrowser && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
-  // If in browser on a production domain (e.g. Vercel or custom domain)
+  // If in browser on a production domain (e.g. Render, Vercel, or custom domain)
   if (isBrowser && !isLocalHost) {
-    // If configured with a valid remote URL, use it
+    // If configured with an explicit remote URL, use it
     if (configured && !configured.includes('localhost') && !configured.includes('127.0.0.1')) {
       return configured;
+    }
+    // If served from Render or any domain hosting API + Web together, use current origin
+    if (window.location.origin && (window.location.hostname.endsWith('.onrender.com') || !configured)) {
+      return window.location.origin;
     }
     // Fallback to live Render backend
     return 'https://self-library-api.onrender.com';

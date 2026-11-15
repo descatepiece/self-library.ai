@@ -15,9 +15,11 @@ const updatePlanSchema = z.object({
 const updateModelConfigSchema = z.object({
   provider: z.enum(['hybrid', 'gemini', 'ollama', 'anthropic']).optional(),
   geminiModel: z.string().min(1).optional(),
+  geminiApiKey: z.string().optional(),
   ollamaModel: z.string().min(1).optional(),
   ollamaBaseUrl: z.string().url().optional(),
   anthropicModel: z.string().min(1).optional(),
+  anthropicApiKey: z.string().optional(),
   temperature: z.number().min(0).max(1).optional(),
 });
 

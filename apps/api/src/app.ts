@@ -26,7 +26,10 @@ export interface BuildAppOptions {
 }
 
 export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> {
-  const server = Fastify({ logger: opts.logger ?? false });
+  const server = Fastify({
+    logger: opts.logger ?? false,
+    bodyLimit: 50 * 1024 * 1024, // 50 MB to allow multi-MB study PDFs
+  });
 
   server.decorate('mongo', opts.db);
   server.decorate('storage', opts.storage);
@@ -64,8 +67,19 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
   await server.register(errorHandler);
 
   server.addContentTypeParser(
-    ['application/octet-stream', 'application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'text/plain', 'text/markdown', 'image/png', 'image/jpeg', 'image/webp'],
-    { parseAs: 'buffer' },
+    [
+      'application/octet-stream',
+      'application/pdf',
+      'application/x-pdf',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      'text/plain',
+      'text/markdown',
+      'image/png',
+      'image/jpeg',
+      'image/webp',
+    ],
+    { parseAs: 'buffer', bodyLimit: 50 * 1024 * 1024 },
     (_req, body, done) => {
       done(null, body);
     },

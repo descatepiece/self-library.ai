@@ -238,13 +238,20 @@ export function getEmbeddingProvider(): EmbeddingProvider {
     return _instance;
   }
 
-  if (appConfig.embeddingProvider === 'gemini') {
+  if (appConfig.embeddingProvider === 'gemini' || (!appConfig.embeddingApiKey && appConfig.geminiApiKey)) {
     _instance = new GeminiEmbeddingProvider();
     return _instance;
   }
 
   if (appConfig.embeddingProvider === 'ollama') {
     _instance = new OllamaEmbeddingProvider();
+    return _instance;
+  }
+
+  if (!appConfig.embeddingApiKey) {
+    log.warn('No EMBEDDING_API_KEY configured; using fallback embedding to prevent ingest crashes');
+    const { FakeEmbeddingProvider } = require('./fakes') as typeof import('./fakes');
+    _instance = new FakeEmbeddingProvider(appConfig.embeddingDim);
     return _instance;
   }
 

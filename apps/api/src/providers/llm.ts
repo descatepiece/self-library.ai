@@ -152,7 +152,7 @@ export class GeminiLlmProvider implements LlmProvider {
 
   constructor(apiKey = appConfig.geminiApiKey, model = appConfig.geminiModel) {
     this.apiKey = apiKey;
-    this.model = model;
+    this.model = model && !model.includes('3.8') ? model : 'gemini-1.5-flash';
   }
 
   private buildBody(prompt: LlmPrompt) {
@@ -180,8 +180,15 @@ export class GeminiLlmProvider implements LlmProvider {
 
     if (!res.ok) {
       const err = await res.text().catch(() => '');
-      log.error({ status: res.status, err }, 'Gemini API generate failed');
-      throw new AppError(ErrorCode.AI_UNAVAILABLE, `Gemini generation failed: ${res.status}`);
+      let errorDetail = err;
+      try {
+        const parsed = JSON.parse(err);
+        errorDetail = parsed.error?.message || err;
+      } catch {
+        // ignore
+      }
+      log.error({ status: res.status, err: errorDetail }, 'Gemini API generate failed');
+      throw new AppError(ErrorCode.AI_UNAVAILABLE, `Gemini API error (${res.status}): ${errorDetail}`);
     }
 
     const data = (await res.json()) as any;
@@ -206,8 +213,15 @@ export class GeminiLlmProvider implements LlmProvider {
 
     if (!res.ok || !res.body) {
       const err = await res.text().catch(() => '');
-      log.error({ status: res.status, err }, 'Gemini API stream failed');
-      throw new AppError(ErrorCode.AI_UNAVAILABLE, `Gemini streaming failed: ${res.status}`);
+      let errorDetail = err;
+      try {
+        const parsed = JSON.parse(err);
+        errorDetail = parsed.error?.message || err;
+      } catch {
+        // ignore
+      }
+      log.error({ status: res.status, err: errorDetail }, 'Gemini API stream failed');
+      throw new AppError(ErrorCode.AI_UNAVAILABLE, `Gemini streaming failed (${res.status}): ${errorDetail}`);
     }
 
     let fullText = '';
@@ -365,20 +379,38 @@ export class HybridFallbackLlmProvider implements LlmProvider {
   }
 
   async generate(prompt: LlmPrompt): Promise<LlmResponse> {
+    let primaryErr: any = null;
     try {
       return await this.primary.generate(prompt);
     } catch (err: any) {
-      log.warn({ err: err?.message }, '[Hybrid LLM] Primary provider failed or rate-limited; falling back to Ollama');
+      primaryErr = err;
+      log.warn({ err: err?.message }, '[Hybrid LLM] Primary provider failed or rate-limited; attempting fallback');
+    }
+
+    try {
       return await this.fallback.generate(prompt);
+    } catch (fallbackErr: any) {
+      const pMsg = primaryErr?.message || 'Primary provider failed';
+      const fMsg = fallbackErr?.message || 'Fallback provider failed';
+      throw new AppError(ErrorCode.AI_UNAVAILABLE, `${pMsg} (Fallback Ollama also unreachable: ${fMsg})`);
     }
   }
 
   async stream(prompt: LlmPrompt, onToken: (token: string) => Promise<void> | void): Promise<LlmResponse> {
+    let primaryErr: any = null;
     try {
       return await this.primary.stream(prompt, onToken);
     } catch (err: any) {
-      log.warn({ err: err?.message }, '[Hybrid LLM] Primary provider stream failed; falling back to Ollama');
+      primaryErr = err;
+      log.warn({ err: err?.message }, '[Hybrid LLM] Primary provider stream failed; attempting fallback');
+    }
+
+    try {
       return await this.fallback.stream(prompt, onToken);
+    } catch (fallbackErr: any) {
+      const pMsg = primaryErr?.message || 'Primary provider failed';
+      const fMsg = fallbackErr?.message || 'Fallback provider failed';
+      throw new AppError(ErrorCode.AI_UNAVAILABLE, `${pMsg} (Fallback Ollama also unreachable: ${fMsg})`);
     }
   }
 }
@@ -388,9 +420,11 @@ export class HybridFallbackLlmProvider implements LlmProvider {
 export interface DynamicModelConfig {
   provider: 'hybrid' | 'gemini' | 'ollama' | 'anthropic';
   geminiModel: string;
+  geminiApiKey?: string;
   ollamaModel: string;
   ollamaBaseUrl: string;
   anthropicModel: string;
+  anthropicApiKey?: string;
   temperature: number;
 }
 
@@ -399,9 +433,11 @@ let activeLlmProvider: LlmProvider | null = null;
 let currentModelConfig: DynamicModelConfig = {
   provider: (appConfig.llmProvider as any) || 'hybrid',
   geminiModel: appConfig.geminiModel || 'gemini-1.5-flash',
+  geminiApiKey: appConfig.geminiApiKey,
   ollamaModel: appConfig.ollamaModel || 'llama3.1',
   ollamaBaseUrl: appConfig.ollamaBaseUrl || 'http://localhost:11434',
   anthropicModel: appConfig.llmModelChat || 'claude-sonnet-4-20250514',
+  anthropicApiKey: appConfig.anthropicApiKey,
   temperature: 0.1,
 };
 
@@ -411,9 +447,12 @@ export function getModelConfig(): DynamicModelConfig {
 
 export function updateModelConfig(partial: Partial<DynamicModelConfig>): DynamicModelConfig {
   currentModelConfig = { ...currentModelConfig, ...partial };
-  const gemini = new GeminiLlmProvider(appConfig.geminiApiKey, currentModelConfig.geminiModel);
+  const geminiKey = currentModelConfig.geminiApiKey || appConfig.geminiApiKey;
+  const anthropicKey = currentModelConfig.anthropicApiKey || appConfig.anthropicApiKey;
+
+  const gemini = new GeminiLlmProvider(geminiKey, currentModelConfig.geminiModel);
   const ollama = new OllamaLlmProvider(currentModelConfig.ollamaBaseUrl, currentModelConfig.ollamaModel);
-  const anthropic = new AnthropicLlmProvider(appConfig.anthropicApiKey, currentModelConfig.anthropicModel);
+  const anthropic = new AnthropicLlmProvider(anthropicKey, currentModelConfig.anthropicModel);
 
   if (currentModelConfig.provider === 'gemini') {
     activeLlmProvider = gemini;

@@ -49,12 +49,12 @@ export class LocalStorageProvider implements StorageProvider {
   }
 
   async getSignedUploadUrl(key: string, _contentType: string, _sizeBytes: number): Promise<string> {
-    return `${appConfig.apiOrigin}/v1/uploads/blob/${encodeURIComponent(key)}`;
+    return `/v1/uploads/blob/${encodeURIComponent(key)}`;
   }
 
   async getSignedDownloadUrl(key: string, filename: string): Promise<string> {
     const q = new URLSearchParams({ filename });
-    return `${appConfig.apiOrigin}/v1/files/${encodeURIComponent(key)}?${q.toString()}`;
+    return `/v1/files/${encodeURIComponent(key)}?${q.toString()}`;
   }
 }
 
@@ -82,11 +82,11 @@ export class MemoryStorageProvider implements StorageProvider {
   }
 
   async getSignedUploadUrl(key: string): Promise<string> {
-    return `${appConfig.apiOrigin}/v1/uploads/blob/${encodeURIComponent(key)}`;
+    return `/v1/uploads/blob/${encodeURIComponent(key)}`;
   }
 
   async getSignedDownloadUrl(key: string, filename: string): Promise<string> {
-    return `${appConfig.apiOrigin}/v1/files/${encodeURIComponent(key)}?filename=${encodeURIComponent(filename)}`;
+    return `/v1/files/${encodeURIComponent(key)}?filename=${encodeURIComponent(filename)}`;
   }
 }
 
