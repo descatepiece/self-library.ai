@@ -169,7 +169,7 @@ export const MockTestsPage: React.FC = () => {
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. Mid-term Elasticity Review"
+                  placeholder="e.g. Chapter 1 Diagnostic Review"
                   className="w-full px-3 py-2 rounded-md bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)] focus:outline-none focus:border-[var(--primary)]"
                 />
               </div>
@@ -250,7 +250,7 @@ export const MockTestsPage: React.FC = () => {
                 isLoading={isGenerating}
                 icon={<Sparkles className="w-3.5 h-3.5" />}
               >
-                Generate Verified Test
+                {isGenerating ? 'AI Generating Test...' : 'Generate Verified Test'}
               </Button>
             </div>
           </motion.form>

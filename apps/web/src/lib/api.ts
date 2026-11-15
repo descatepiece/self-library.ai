@@ -29,83 +29,41 @@ const STORAGE_KEYS = {
   QUOTA: 'selflib_quota',
 };
 
-// Initial Seed Data aligned strictly with PRD.md / PROMPTS.md
-const INITIAL_LIBRARIES: Library[] = [
-  {
-    id: 'lib-1',
-    ownerId: 'user-default',
-    name: 'Physics Semester 3',
-    description: 'Mechanics, Elasticity, Hooke’s Law, and Thermodynamics professor slides.',
-    documentCount: 2,
-    totalSizeBytes: 8420000,
-    createdAt: new Date(Date.now() - 86400000 * 4).toISOString(),
-    updatedAt: new Date(Date.now() - 3600000 * 2).toISOString(),
-  },
-  {
-    id: 'lib-2',
-    ownerId: 'user-default',
-    name: 'UPSC Modern History',
-    description: '1905 Partition of Bengal, Swadeshi Movement, and Constitutional Reforms notes.',
-    documentCount: 1,
-    totalSizeBytes: 3200000,
-    createdAt: new Date(Date.now() - 86400000 * 10).toISOString(),
-    updatedAt: new Date(Date.now() - 86400000 * 2).toISOString(),
-  },
-];
+// Clean up any stale legacy mock seeds or hardcoded questions/notes from browser localStorage
+if (typeof window !== 'undefined') {
+  try {
+    const legacyKeys = [
+      'selflib_tests',
+      'selflib_notes',
+      'selflib_attempts',
+      'selflib_libraries',
+      'selflib_documents',
+    ];
+    legacyKeys.forEach((k) => {
+      const val = localStorage.getItem(k);
+      if (
+        val &&
+        (val.includes('Hooke') ||
+          val.includes('Poisson') ||
+          val.includes('test-1') ||
+          val.includes('note-1') ||
+          val.includes('Elasticity & Material Moduli') ||
+          val.includes('Physics Semester 3') ||
+          val.includes('lib-1') ||
+          val.includes('UPSC Modern History'))
+      ) {
+        localStorage.removeItem(k);
+      }
+    });
+  } catch {
+    // ignore
+  }
+}
 
-const INITIAL_DOCS: StudyDocument[] = [
-  {
-    id: 'doc-1',
-    libraryId: 'lib-1',
-    ownerId: 'user-default',
-    filename: 'Physics_Sem3_Elasticity.pdf',
-    mimeType: 'application/pdf',
-    sizeBytes: 5242880,
-    storageKey: 's3_enc_71829afb2',
-    sha256: '9b71d224bd62f3785d96d46ad3ea3d73319bfbc2890caadae2dff72519673ca72',
-    status: 'ready',
-    detectedLanguage: 'en',
-    pageCount: 38,
-    createdAt: new Date(Date.now() - 86400000 * 4).toISOString(),
-    updatedAt: new Date(Date.now() - 86400000 * 4).toISOString(),
-    extractedSnippet:
-      'Hooke’s Law: Within elastic limits, stress is directly proportional to strain (σ = E · ε). Young’s Modulus E measures resistance to longitudinal deformation.',
-  },
-  {
-    id: 'doc-2',
-    libraryId: 'lib-1',
-    ownerId: 'user-default',
-    filename: 'Material_Constants_Handwritten.png',
-    mimeType: 'image/png',
-    sizeBytes: 3177120,
-    storageKey: 's3_enc_4821a99cd',
-    sha256: 'a1b2c3d4e5f67890123456789abcdef0123456789abcdef0123456789abcdef0',
-    status: 'ready',
-    detectedLanguage: 'en+hin',
-    pageCount: 1,
-    createdAt: new Date(Date.now() - 86400000 * 3).toISOString(),
-    updatedAt: new Date(Date.now() - 86400000 * 3).toISOString(),
-    extractedSnippet:
-      'Poisson’s ratio (ν) = Lateral Strain / Longitudinal Strain. For standard engineering metals, ν typically ranges between 0.25 and 0.35.',
-  },
-  {
-    id: 'doc-3',
-    libraryId: 'lib-2',
-    ownerId: 'user-default',
-    filename: 'Swadeshi_Movement_1905.docx',
-    mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    sizeBytes: 3200000,
-    storageKey: 's3_enc_89123fe11',
-    sha256: 'f87a6d9b2c3e1f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8',
-    status: 'ready',
-    detectedLanguage: 'en',
-    pageCount: 12,
-    createdAt: new Date(Date.now() - 86400000 * 10).toISOString(),
-    updatedAt: new Date(Date.now() - 86400000 * 10).toISOString(),
-    extractedSnippet:
-      'Lord Curzon issued the order dividing the province of Bengal on 19 July 1905. It formally took effect on 16 October 1905 as a day of national mourning.',
-  },
-];
+// Initial Seed Data aligned strictly with PRD.md / PROMPTS.md
+const INITIAL_LIBRARIES: Library[] = [];
+
+const INITIAL_DOCS: StudyDocument[] = [];
 
 const INITIAL_TESTS: MockTest[] = [];
 
@@ -296,10 +254,20 @@ const localApi = {
   // --- MOCK TESTS (TRD: /v1/tests, /v1/tests/{id}/attempts) ---
   async getMockTests(libraryId?: string): Promise<MockTest[]> {
     const tests = loadFromStorage<MockTest[]>(STORAGE_KEYS.TESTS, INITIAL_TESTS);
-    if (libraryId) {
-      return tests.filter((t) => t.libraryId === libraryId);
+    const cleanTests = tests.filter(
+      (t) =>
+        t.id !== 'test-1' &&
+        !JSON.stringify(t).includes('Hooke') &&
+        !JSON.stringify(t).includes('Poisson') &&
+        !t.title?.includes('Elasticity & Material')
+    );
+    if (cleanTests.length !== tests.length) {
+      saveToStorage(STORAGE_KEYS.TESTS, cleanTests);
     }
-    return tests;
+    if (libraryId) {
+      return cleanTests.filter((t) => t.libraryId === libraryId);
+    }
+    return cleanTests;
   },
 
   async getMockTest(id: string): Promise<MockTest | null> {
@@ -335,7 +303,14 @@ const localApi = {
   },
 
   async getAttempts(): Promise<TestAttempt[]> {
-    return loadFromStorage<TestAttempt[]>(STORAGE_KEYS.ATTEMPTS, INITIAL_ATTEMPTS);
+    const atts = loadFromStorage<TestAttempt[]>(STORAGE_KEYS.ATTEMPTS, INITIAL_ATTEMPTS);
+    const cleanAtts = atts.filter(
+      (a) => a.id !== 'att-1' && a.testId !== 'test-1' && !a.testTitle?.includes('Elasticity')
+    );
+    if (cleanAtts.length !== atts.length) {
+      saveToStorage(STORAGE_KEYS.ATTEMPTS, cleanAtts);
+    }
+    return cleanAtts;
   },
 
   async submitAttempt(attempt: Omit<TestAttempt, 'id'>): Promise<TestAttempt> {
@@ -351,10 +326,20 @@ const localApi = {
   // --- REVISION NOTES STUDIO (TRD: /v1/notes) ---
   async getNotes(libraryId?: string): Promise<GeneratedNotes[]> {
     const notes = loadFromStorage<GeneratedNotes[]>(STORAGE_KEYS.NOTES, []);
-    if (libraryId) {
-      return notes.filter((n) => n.libraryId === libraryId);
+    const cleanNotes = notes.filter(
+      (n) =>
+        n.id !== 'note-1' &&
+        !n.contentMd?.includes("Hooke's Law") &&
+        !n.contentMd?.includes('Poisson') &&
+        !n.title?.includes('Hooke')
+    );
+    if (cleanNotes.length !== notes.length) {
+      saveToStorage(STORAGE_KEYS.NOTES, cleanNotes);
     }
-    return notes;
+    if (libraryId) {
+      return cleanNotes.filter((n) => n.libraryId === libraryId);
+    }
+    return cleanNotes;
   },
 
   async saveNotes(note: Omit<GeneratedNotes, 'id' | 'createdAt' | 'updatedAt'>): Promise<GeneratedNotes> {

@@ -161,7 +161,7 @@ export const NotesStudioPage: React.FC = () => {
       {/* Generator Configuration Strip */}
       <form
         onSubmit={handleGenerate}
-        className="p-4 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-1 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs"
+        className="p-4 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs"
       >
         <div className="space-y-1">
           <label className="font-medium text-[var(--text)] font-serif">Source Library</label>
@@ -186,10 +186,22 @@ export const NotesStudioPage: React.FC = () => {
             className="w-full px-2.5 py-1.5 rounded-md bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)] focus:outline-none focus:border-[var(--primary)]"
           >
             <option value="notes">Topic-wise Revision Notes</option>
-            <option value="summary">One-Page Summary</option>
-            <option value="formula_sheet">Formula &amp; Definition Sheet</option>
+            <option value="summary">One-Page Exam Summary</option>
+            <option value="flashcards">Concept Flashcards</option>
+            <option value="formula_sheet">Formula &amp; Definitions Sheet</option>
             <option value="qa_sheet">5 Likely Exam Q&amp;A Sheet</option>
           </select>
+        </div>
+
+        <div className="space-y-1">
+          <label className="font-medium text-[var(--text)] font-serif">Topic Focus (optional)</label>
+          <input
+            type="text"
+            value={topicFocus}
+            onChange={(e) => setTopicFocus(e.target.value)}
+            placeholder="e.g. Chapter 2, Definitions, or all"
+            className="w-full px-2.5 py-1.5 rounded-md bg-[var(--surface-2)] text-[var(--text)] border border-[var(--border)] focus:outline-none focus:border-[var(--primary)] placeholder:text-[var(--text-soft)]"
+          />
         </div>
 
         <div className="space-y-1">
@@ -216,7 +228,7 @@ export const NotesStudioPage: React.FC = () => {
             className="w-full"
             icon={<Sparkles className="w-3.5 h-3.5" />}
           >
-            Generate Handout
+            {isGenerating ? 'AI Generating...' : 'Generate Handout'}
           </Button>
         </div>
       </form>
