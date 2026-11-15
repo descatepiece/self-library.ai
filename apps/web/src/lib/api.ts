@@ -107,75 +107,9 @@ const INITIAL_DOCS: StudyDocument[] = [
   },
 ];
 
-const INITIAL_TESTS: MockTest[] = [
-  {
-    id: 'test-1',
-    ownerId: 'user-default',
-    libraryId: 'lib-1',
-    libraryName: 'Physics Semester 3',
-    title: 'Elasticity & Material Moduli Check',
-    language: 'hinglish',
-    difficulty: 'medium',
-    timeLimitSeconds: 600,
-    createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
-    questions: [
-      {
-        id: 'q-1',
-        testId: 'test-1',
-        position: 1,
-        type: 'mcq',
-        question: 'Elastic limit ke andar, stress aur strain ke proportionality constant ko kya kehte hain?',
-        options: [
-          'A. Poisson’s Ratio',
-          'B. Modulus of Elasticity (Young’s Modulus E)',
-          'C. Thermal Coefficient',
-          'D. Viscosity Factor',
-        ],
-        correctIndex: 1,
-        explanation: 'Physics_Sem3_Elasticity.pdf p.14 clarifies: Hooke’s Law states σ = E · ε, where E is Young’s Modulus.',
-        topic: 'Hooke’s Law',
-        sourceChunkIds: ['chunk-1'],
-        sourceDocName: 'Physics_Sem3_Elasticity.pdf',
-        sourcePage: 14,
-      },
-      {
-        id: 'q-2',
-        testId: 'test-1',
-        position: 2,
-        type: 'mcq',
-        question: 'Standard engineering metals ke liye Poisson’s ratio (ν) ki numerical value kis range me hoti hai?',
-        options: [
-          'A. 0.05 to 0.10',
-          'B. 0.25 to 0.35',
-          'C. 0.65 to 0.85',
-          'D. 1.10 to 1.45',
-        ],
-        correctIndex: 1,
-        explanation: 'Material_Constants_Handwritten.png notes note that metals fall between 0.25 and 0.35.',
-        topic: 'Poisson’s Ratio',
-        sourceChunkIds: ['chunk-2'],
-        sourceDocName: 'Material_Constants_Handwritten.png',
-        sourcePage: 1,
-      },
-    ],
-  },
-];
+const INITIAL_TESTS: MockTest[] = [];
 
-const INITIAL_ATTEMPTS: TestAttempt[] = [
-  {
-    id: 'att-1',
-    testId: 'test-1',
-    testTitle: 'Elasticity & Material Moduli Check',
-    libraryId: 'lib-1',
-    ownerId: 'user-default',
-    startedAt: new Date(Date.now() - 86400000 * 1).toISOString(),
-    submittedAt: new Date(Date.now() - 86400000 * 1 + 180000).toISOString(),
-    score: 2,
-    maxScore: 2,
-    selectedAnswers: { 'q-1': 1, 'q-2': 1 },
-    weakTopics: [],
-  },
-];
+const INITIAL_ATTEMPTS: TestAttempt[] = [];
 
 const INITIAL_QUOTA: UsageQuota = {
   dailyQuestionsUsed: 6,
@@ -368,6 +302,11 @@ const localApi = {
     return tests;
   },
 
+  async getMockTest(id: string): Promise<MockTest | null> {
+    const tests = await this.getMockTests();
+    return tests.find((t) => t.id === id) || null;
+  },
+
   async createMockTest(params: {
     libraryId: string;
     libraryName: string;
@@ -378,57 +317,6 @@ const localApi = {
     language: LanguageCode;
   }): Promise<MockTest> {
     const tests = await this.getMockTests();
-    const questions: TestQuestion[] = [
-      {
-        id: `q-${Date.now()}-1`,
-        testId: `test-${Date.now()}`,
-        position: 1,
-        type: 'mcq',
-        question:
-          params.language === 'hi'
-            ? 'हुक के नियम के अनुसार, प्रत्यास्थता सीमा के भीतर प्रतिबल किसके समानुपाती होता है?'
-            : params.language === 'mr'
-            ? 'हुकच्या नियमानुसार, लवचिकतेच्या मर्यादेत स्ट्रेस कशाच्या थेट प्रमाणात असतो?'
-            : 'Within elastic limits, Hooke’s Law states that stress is directly proportional to what?',
-        options: [
-          'A. Temperature',
-          'B. Strain (विकृति / ताण)',
-          'C. Applied Force Squared',
-          'D. Volume Expansion',
-        ],
-        correctIndex: 1,
-        explanation: 'Verified in Physics_Sem3_Elasticity.pdf (p.14): σ = E · ε.',
-        topic: 'Elasticity & Stress-Strain Relation',
-        sourceChunkIds: ['chunk-1'],
-        sourceDocName: 'Physics_Sem3_Elasticity.pdf',
-        sourcePage: 14,
-      },
-      {
-        id: `q-${Date.now()}-2`,
-        testId: `test-${Date.now()}`,
-        position: 2,
-        type: 'mcq',
-        question:
-          params.language === 'hi'
-            ? 'मानक इंजीनियरिंग धातुओं के लिए पॉइसन अनुपात (Poisson’s Ratio) का मान सामान्यतः क्या होता है?'
-            : params.language === 'mr'
-            ? 'प्रमाणभूत अभियांत्रिकी धातूंसाठी पॉयसन गुणोत्तराचे (Poisson’s Ratio) मूल्य काय असते?'
-            : 'What is the typical range of Poisson’s ratio (ν) for standard engineering metals?',
-        options: [
-          'A. 0.01 to 0.05',
-          'B. 0.25 to 0.35',
-          'C. 0.75 to 0.95',
-          'D. 1.25 to 1.50',
-        ],
-        correctIndex: 1,
-        explanation: 'Verified in Material_Constants_Handwritten.png: typical metals range between 0.25 and 0.35.',
-        topic: 'Poisson’s Ratio',
-        sourceChunkIds: ['chunk-2'],
-        sourceDocName: 'Material_Constants_Handwritten.png',
-        sourcePage: 1,
-      },
-    ];
-
     const newTest: MockTest = {
       id: `test-${Date.now()}`,
       ownerId: 'user-default',
@@ -438,7 +326,7 @@ const localApi = {
       language: params.language,
       difficulty: params.difficulty,
       timeLimitSeconds: params.timeLimitSeconds,
-      questions,
+      questions: [],
       createdAt: new Date().toISOString(),
     };
 
@@ -500,6 +388,14 @@ const localApi = {
     return updated!;
   },
 
+  async deleteNotes(id: string): Promise<void> {
+    const list = await this.getNotes();
+    saveToStorage(
+      STORAGE_KEYS.NOTES,
+      list.filter((n) => n.id !== id)
+    );
+  },
+
   // --- USAGE QUOTA & PROFILE ---
   async getQuota(): Promise<UsageQuota> {
     return loadFromStorage<UsageQuota>(STORAGE_KEYS.QUOTA, INITIAL_QUOTA);
@@ -531,13 +427,26 @@ export const api = {
   pollDocumentStatus: liveApi.pollDocumentStatus.bind(liveApi),
   retryDocument: (id: string) => liveApi.retryDocument(id),
   deleteDocument: (id: string) => (isLiveApi() ? liveApi.deleteDocument(id) : localApi.deleteDocument(id)),
-  getMockTests: localApi.getMockTests.bind(localApi),
-  createMockTest: localApi.createMockTest.bind(localApi),
-  getAttempts: localApi.getAttempts.bind(localApi),
-  submitAttempt: localApi.submitAttempt.bind(localApi),
-  getNotes: localApi.getNotes.bind(localApi),
-  saveNotes: localApi.saveNotes.bind(localApi),
-  updateNotes: localApi.updateNotes.bind(localApi),
+  getMockTests: (libraryId?: string) =>
+    isLiveApi() ? liveApi.getMockTests(libraryId) : localApi.getMockTests(libraryId),
+  getMockTest: (id: string) =>
+    isLiveApi() ? liveApi.getMockTest(id) : localApi.getMockTest(id),
+  createMockTest: (params: any) =>
+    isLiveApi() ? liveApi.createMockTest(params) : localApi.createMockTest(params),
+  getAttempts: () =>
+    isLiveApi() ? liveApi.getAttempts() : localApi.getAttempts(),
+  submitAttempt: (attempt: any) =>
+    isLiveApi() ? liveApi.submitAttempt(attempt) : localApi.submitAttempt(attempt),
+  getNotes: (libraryId?: string) =>
+    isLiveApi() ? liveApi.getNotes(libraryId) : localApi.getNotes(libraryId),
+  generateNotes: (params: any) =>
+    isLiveApi() ? liveApi.generateNotes(params) : localApi.saveNotes(params),
+  saveNotes: (note: any) =>
+    isLiveApi() ? liveApi.saveNotes(note) : localApi.saveNotes(note),
+  updateNotes: (id: string, contentMd: string, title?: string) =>
+    isLiveApi() ? liveApi.updateNotes(id, contentMd, title) : localApi.updateNotes(id, contentMd, title),
+  deleteNotes: (id: string) =>
+    isLiveApi() ? liveApi.deleteNotes(id) : localApi.deleteNotes(id),
   getQuota: localApi.getQuota.bind(localApi),
   deleteUserData: async () => {
     if (isLiveApi()) {

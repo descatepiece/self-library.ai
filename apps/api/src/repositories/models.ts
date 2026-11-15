@@ -186,7 +186,7 @@ export interface TestAttemptDoc {
 export interface GeneratedNoteDoc {
   ownerId: string;
   libraryId: ObjectId;
-  kind: 'summary' | 'detailed' | 'flashcards' | 'outline';
+  kind: 'summary' | 'detailed' | 'notes' | 'flashcards' | 'formula_sheet' | 'qa_sheet' | 'outline';
   language: string;
   title: string;
   contentMd: string;

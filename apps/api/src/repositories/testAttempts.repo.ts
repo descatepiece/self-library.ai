@@ -14,6 +14,15 @@ export class TestAttemptsRepository extends ScopedRepository<TestAttemptDoc> {
       .toArray();
   }
 
+  async listAll(page = 1, limit = 50): Promise<WithId<TestAttemptDoc>[]> {
+    return this.collection
+      .find(this.scoped())
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .toArray();
+  }
+
   async updateAnswers(id: ObjectId, answers: TestAttemptAnswerDoc[]): Promise<void> {
     await this.collection.updateOne(this.scoped({ _id: id, status: 'in_progress' } as any), {
       $set: { answers, updatedAt: new Date() },

@@ -29,15 +29,18 @@ export const TestResultPage: React.FC = () => {
   useEffect(() => {
     const load = async () => {
       if (!testId) return;
-      const [tests, attempts] = await Promise.all([
-        api.getMockTests(),
-        api.getAttempts(),
-      ]);
-      const currentTest = tests.find((t) => t.id === testId);
-      const currentAttempt = attempts.find((a) => a.testId === testId);
+      try {
+        const [currentTest, attempts] = await Promise.all([
+          api.getMockTest(testId),
+          api.getAttempts(),
+        ]);
+        const currentAttempt = attempts.find((a) => a.testId === testId);
 
-      if (currentTest) setTest(currentTest);
-      if (currentAttempt) setAttempt(currentAttempt);
+        if (currentTest) setTest(currentTest);
+        if (currentAttempt) setAttempt(currentAttempt);
+      } catch (err) {
+        console.error('Failed to load test results', err);
+      }
     };
     load();
   }, [testId]);

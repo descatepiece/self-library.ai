@@ -18,9 +18,10 @@ export interface GenerateNotesParams {
   ownerId: string;
   libraryId: ObjectId;
   documentIds?: ObjectId[];
-  kind?: 'summary' | 'detailed' | 'flashcards' | 'outline';
+  kind?: 'summary' | 'detailed' | 'notes' | 'flashcards' | 'formula_sheet' | 'qa_sheet' | 'outline';
   language?: string;
   title?: string;
+  topicFocus?: string;
 }
 
 export interface NotesDeps {
@@ -156,42 +157,118 @@ export async function generateNotes(
   if (allowedDocIds.length > 0) {
     filter.documentId = { $in: allowedDocIds };
   }
-  const chunks = await deps.chunks.findMany(filter, 0, 30);
+  let chunks = await deps.chunks.findMany(filter, 0, 60);
   if (chunks.length === 0) {
-    throw new AppError(ErrorCode.BAD_REQUEST, 'No notes available to generate structured notes');
+    throw new AppError(ErrorCode.BAD_REQUEST, 'No notes available to generate structured notes. Please ensure documents have finished processing.');
   }
 
-  const contextText = chunks
-    .slice(0, 15)
+  // If topicFocus is specified, prioritize chunks matching that topic
+  if (params.topicFocus && params.topicFocus.trim()) {
+    const focusWords = params.topicFocus.toLowerCase().split(/\s+/).filter((w) => w.length > 2);
+    if (focusWords.length > 0) {
+      chunks = [...chunks].sort((a, b) => {
+        const aMatches = focusWords.filter((w) => a.text.toLowerCase().includes(w)).length;
+        const bMatches = focusWords.filter((w) => b.text.toLowerCase().includes(w)).length;
+        return bMatches - aMatches;
+      });
+    }
+  } else {
+    // Shuffle chunks to ensure fresh content and diverse insights on every generation
+    chunks = [...chunks].sort(() => Math.random() - 0.5);
+  }
+
+  const chosenChunks = chunks.slice(0, 20);
+  const contextText = chosenChunks
     .map((c) => `[Source Page ${c.page}]: ${c.text}`)
     .join('\n\n');
 
   const language = params.language ?? 'hinglish';
   const kind = params.kind ?? 'summary';
+  const runSeed = Math.random().toString(36).substring(2, 8);
 
-  const systemPrompt = `Create well-organised study notes from the NOTES only, in ${language}.
+  let kindInstructions = '';
+  switch (kind) {
+    case 'formula_sheet':
+      kindInstructions = `Focus specifically on extracting every mathematical equation, physical quantity, scientific law, constant, and formal definition from the notes.
+Format:
+# Formula & Definitions Cheat Sheet: [Topic/Library]
+For each major formula:
+### [Formula Name / Law]
+$$\\text{[Formula in LaTeX notation]}$$
+- **Variables & Units:** Description of terms with SI units
+- **Key Conditions:** When it applies (e.g., elastic limit, ideal conditions)
+- *(Source Page X)*`;
+      break;
 
-Format: Markdown with:
-- # Title
-- Short overview
-- ## Headings per topic
-- Bullet points with **definitions in bold** and formulas on their own lines
-- ### Quick Revision box at the end
-- 5 likely exam questions that are answerable from the notes.
-Add a (File, page) reference at the end of each section.
-Do not add facts that are not in the notes.`;
+    case 'flashcards':
+      kindInstructions = `Create 8 to 12 active recall concept flashcards from the notes.
+Format:
+# Concept Flashcards
+For each card:
+### 💡 Card [N]: [Front: Question, Term, or Challenge]
+**Back (Answer & Core Concept):**
+[Clear, concise explanation with key facts]
+*(Source Page X)*`;
+      break;
 
-  const userPrompt = `<notes>\n${contextText}\n</notes>\n\nCreate a ${kind} study guide in ${language}.`;
+    case 'qa_sheet':
+      kindInstructions = `Create 5 to 8 high-probability exam questions with verified model answers directly from the notes.
+Format:
+# High-Yield Exam Q&A Sheet
+For each question:
+### Q[N]: [Exam-Style Question]
+**Model Answer:** [Complete, well-structured answer with steps or bullet points]
+**Key Marking Points:** [What examiner looks for]
+*(Source Page X)*`;
+      break;
+
+    case 'summary':
+      kindInstructions = `Create an ultra-clean, high-yield one-page exam revision summary.
+Format:
+# One-Page Exam Summary: [Topic/Library]
+## ⚡ Core Takeaways (Key concepts at a glance)
+## 🎯 High-Yield Facts & Formulas
+## ⚠️ Common Pitfalls & Traps to Avoid
+## 📝 3 Quick Self-Check Questions with Answers
+*(Grounded strictly in your uploaded notes)*`;
+      break;
+
+    case 'notes':
+    case 'detailed':
+    default:
+      kindInstructions = `Create comprehensive, beautifully structured revision notes.
+Format:
+# [Topic Title]
+## Overview & Big Picture
+## Core Concepts (Use bold for **terms**, markdown equations for formulas)
+## Detailed Breakdown per Section with bullet points
+### Quick Revision Box
+### 5 Likely Exam Practice Questions
+*(With source page references)*`;
+      break;
+  }
+
+  const systemPrompt = `You create accurate, high-quality revision study materials strictly from the NOTES provided, in ${language}.
+
+${kindInstructions}
+
+RULES:
+1. Use ONLY the facts, formulas, terms, and data in the provided notes.
+2. Ground all points in the notes and append page references like *(Page X)*.
+3. Write cleanly in ${language}.
+4. Output valid Markdown only.`;
+
+  const userPrompt = `<notes>\n${contextText}\n</notes>\n\nSession Seed: ${runSeed}\nGenerate a fresh, comprehensive ${kind} study guide in ${language}${params.topicFocus ? ` focusing on: "${params.topicFocus}"` : ''}.`;
 
   const llmRes = await deps.llm.generate({
     system: systemPrompt,
     user: userPrompt,
-    temperature: 0.1,
+    temperature: 0.4,
     maxTokens: 3000,
   });
 
   const now = new Date();
-  const noteTitle = params.title || `${library.name} - ${kind.toUpperCase()} Notes`;
+  const noteTitle = params.title || `${library.name} - ${kind.replace('_', ' ').toUpperCase()} Notes`;
 
   const noteRecord = await deps.generatedNotes.insert({
     ownerId: params.ownerId,

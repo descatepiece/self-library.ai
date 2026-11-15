@@ -80,12 +80,18 @@ export const testRoutes: FastifyPluginAsync = async (fastify) => {
     const ownerId = request.user!.ownerId;
     const testsRepo = TestsRepository.fromDb(fastify.mongo, ownerId);
 
-    if (!query.libraryId) {
-      return { items: [] };
-    }
+    const items = query.libraryId
+      ? await testsRepo.listByLibrary(new ObjectId(query.libraryId), query.page, query.limit)
+      : await testsRepo.listAll(query.page, query.limit);
 
-    const items = await testsRepo.listByLibrary(new ObjectId(query.libraryId), query.page, query.limit);
-    return { items: items.map((t) => serializeTest(t, true)) };
+    return { items: items.map((t) => serializeTest(t, false)) };
+  });
+
+  fastify.get('/attempts', async (request) => {
+    const ownerId = request.user!.ownerId;
+    const attemptsRepo = TestAttemptsRepository.fromDb(fastify.mongo, ownerId);
+    const items = await attemptsRepo.listAll(1, 50);
+    return { items: items.map(serializeAttempt) };
   });
 
   fastify.post('/tests', async (request) => {
@@ -125,7 +131,7 @@ export const testRoutes: FastifyPluginAsync = async (fastify) => {
       },
     );
 
-    return serializeTest(test, true);
+    return serializeTest(test, false);
   });
 
   fastify.get('/tests/:id', async (request) => {
@@ -138,7 +144,7 @@ export const testRoutes: FastifyPluginAsync = async (fastify) => {
       throw new AppError(ErrorCode.NOT_FOUND, 'Test not found');
     }
 
-    return serializeTest(test, true);
+    return serializeTest(test, false);
   });
 
   fastify.post('/tests/:id/attempts', async (request) => {

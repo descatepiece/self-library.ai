@@ -47,7 +47,7 @@ export const MockTestsPage: React.FC = () => {
       try {
         setIsLoading(true);
         const [testList, attemptList] = await Promise.all([
-          api.getMockTests(),
+          api.getMockTests(selectedLibId || activeLibrary?.id),
           api.getAttempts(),
         ]);
         setTests(testList);
@@ -59,7 +59,7 @@ export const MockTestsPage: React.FC = () => {
       }
     };
     load();
-  }, []);
+  }, [selectedLibId, activeLibrary?.id]);
 
   const handleGenerateTest = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,7 +74,7 @@ export const MockTestsPage: React.FC = () => {
       const newTest = await api.createMockTest({
         libraryId: lib.id,
         libraryName: lib.name,
-        title: title || `${lib.name} Diagnostic Mock Test`,
+        title: title.trim() || `${lib.name} Diagnostic Mock Test`,
         questionCount,
         difficulty,
         timeLimitSeconds: timeLimitMinutes * 60,
@@ -86,8 +86,8 @@ export const MockTestsPage: React.FC = () => {
       setTitle('');
       showToast('Mock test generated with verifier pass checked!', 'success');
       setLocation(`/app/tests/${newTest.id}/take`);
-    } catch (e) {
-      showToast('Failed to generate mock test', 'error');
+    } catch (e: any) {
+      showToast(e?.message || 'Failed to generate mock test. Ensure your uploaded documents are processed.', 'error');
     } finally {
       setIsGenerating(false);
     }

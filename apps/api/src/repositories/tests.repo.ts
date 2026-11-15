@@ -16,6 +16,15 @@ export class TestsRepository extends ScopedRepository<TestDoc> {
       .toArray();
   }
 
+  async listAll(page = 1, limit = 50): Promise<WithId<TestDoc>[]> {
+    return this.collection
+      .find(this.scoped())
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .toArray();
+  }
+
   async deleteByLibrary(libraryId: ObjectId): Promise<number> {
     const result = await this.collection.deleteMany(this.scoped({ libraryId } as any));
     return result.deletedCount ?? 0;

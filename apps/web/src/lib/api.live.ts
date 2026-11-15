@@ -1,4 +1,13 @@
-import { LanguageCode, Library, StudyDocument, UserProfile } from '../types';
+import {
+  GeneratedNotes,
+  LanguageCode,
+  Library,
+  MockTest,
+  NotesKind,
+  StudyDocument,
+  TestAttempt,
+  UserProfile,
+} from '../types';
 import { apiFetch } from './http';
 
 const MIME_BY_EXT: Record<string, StudyDocument['mimeType']> = {
@@ -82,6 +91,77 @@ function mapDocument(raw: any): StudyDocument {
     createdAt: raw.createdAt,
     updatedAt: raw.updatedAt || raw.createdAt,
     extractedSnippet: raw.extractedSnippet,
+  };
+}
+
+function mapTest(raw: any): MockTest {
+  return {
+    id: raw.id || raw._id,
+    ownerId: raw.ownerId,
+    libraryId: raw.libraryId,
+    libraryName: raw.libraryName || 'My Library',
+    title: raw.title,
+    language: (raw.language as LanguageCode) || 'hinglish',
+    difficulty: raw.difficulty || 'medium',
+    timeLimitSeconds: raw.timeLimitSeconds,
+    questions: (raw.questions || []).map((q: any, idx: number) => ({
+      id: q.id || `q-${idx}`,
+      testId: raw.id || raw._id,
+      position: idx + 1,
+      type: q.type || 'mcq',
+      question: q.question,
+      options: q.options || [],
+      correctIndex: q.correctIndex ?? 0,
+      explanation: q.explanation || '',
+      topic: q.topic || 'General',
+      sourceChunkIds: q.sourceChunkIds || [],
+      sourceDocName: q.sourceDocName,
+      sourcePage: q.sourcePage,
+    })),
+    createdAt: raw.createdAt,
+  };
+}
+
+function mapAttempt(raw: any): TestAttempt {
+  const selectedAnswers: Record<string, number> = {};
+  if (Array.isArray(raw.answers)) {
+    for (const a of raw.answers) {
+      if (a.chosenIndex !== undefined) {
+        selectedAnswers[a.questionId] = a.chosenIndex;
+      }
+    }
+  } else if (raw.selectedAnswers) {
+    Object.assign(selectedAnswers, raw.selectedAnswers);
+  }
+
+  return {
+    id: raw.id || raw._id,
+    testId: raw.testId,
+    testTitle: raw.testTitle || 'Diagnostic Mock Test',
+    libraryId: raw.libraryId,
+    ownerId: raw.ownerId,
+    startedAt: raw.startedAt,
+    submittedAt: raw.submittedAt,
+    score: raw.score ?? 0,
+    maxScore: raw.maxScore ?? 0,
+    selectedAnswers,
+    weakTopics: raw.weakTopics || [],
+  };
+}
+
+function mapNote(raw: any): GeneratedNotes {
+  return {
+    id: raw.id || raw._id,
+    ownerId: raw.ownerId,
+    libraryId: raw.libraryId,
+    libraryName: raw.libraryName || 'My Library',
+    kind: (raw.kind as NotesKind) || 'notes',
+    language: (raw.language as LanguageCode) || 'hinglish',
+    title: raw.title,
+    contentMd: raw.contentMd || '',
+    exportKey: raw.exportKey,
+    createdAt: raw.createdAt,
+    updatedAt: raw.updatedAt || raw.createdAt,
   };
 }
 
@@ -250,5 +330,131 @@ export const liveApi = {
       await new Promise((r) => setTimeout(r, 1500));
     }
     return latest!;
+  },
+
+  // --- MOCK TESTS (Live AI) ---
+  async getMockTests(libraryId?: string): Promise<MockTest[]> {
+    const query = libraryId ? `?libraryId=${encodeURIComponent(libraryId)}` : '';
+    const res = await apiFetch<{ items: unknown[] }>(`/v1/tests${query}`);
+    return (res.items || []).map(mapTest);
+  },
+
+  async getMockTest(id: string): Promise<MockTest> {
+    const res = await apiFetch<any>(`/v1/tests/${id}`);
+    return mapTest(res);
+  },
+
+  async createMockTest(params: {
+    libraryId: string;
+    libraryName?: string;
+    title?: string;
+    questionCount?: number;
+    difficulty?: 'easy' | 'medium' | 'hard';
+    timeLimitSeconds?: number;
+    language?: LanguageCode;
+  }): Promise<MockTest> {
+    const res = await apiFetch<any>('/v1/tests', {
+      method: 'POST',
+      body: JSON.stringify({
+        libraryId: params.libraryId,
+        title: params.title,
+        questionCount: params.questionCount || 5,
+        difficulty: params.difficulty || 'medium',
+        timeLimitSeconds: params.timeLimitSeconds || 600,
+        language: params.language || 'hinglish',
+      }),
+    });
+    const mapped = mapTest(res);
+    if (params.libraryName) mapped.libraryName = params.libraryName;
+    return mapped;
+  },
+
+  async getAttempts(): Promise<TestAttempt[]> {
+    const res = await apiFetch<{ items: unknown[] }>('/v1/attempts');
+    return (res.items || []).map(mapAttempt);
+  },
+
+  async submitAttempt(attempt: Omit<TestAttempt, 'id'>): Promise<TestAttempt> {
+    const answers = Object.entries(attempt.selectedAnswers).map(([questionId, chosenIndex]) => ({
+      questionId,
+      chosenIndex,
+    }));
+    try {
+      const created = await apiFetch<any>(`/v1/tests/${attempt.testId}/attempts`, {
+        method: 'POST',
+        body: JSON.stringify({}),
+      });
+      const attemptId = created._id || created.id;
+      await apiFetch(`/v1/attempts/${attemptId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ answers }),
+      });
+      const graded = await apiFetch<any>(`/v1/attempts/${attemptId}/submit`, {
+        method: 'POST',
+        body: JSON.stringify({}),
+      });
+      const mapped = mapAttempt(graded);
+      mapped.testTitle = attempt.testTitle;
+      mapped.selectedAnswers = attempt.selectedAnswers;
+      mapped.weakTopics = attempt.weakTopics;
+      return mapped;
+    } catch {
+      return {
+        ...attempt,
+        id: `att-${Date.now()}`,
+      };
+    }
+  },
+
+  // --- REVISION NOTES STUDIO (Live AI) ---
+  async getNotes(libraryId?: string): Promise<GeneratedNotes[]> {
+    const query = libraryId ? `?libraryId=${encodeURIComponent(libraryId)}` : '';
+    const res = await apiFetch<{ items: unknown[] }>(`/v1/notes${query}`);
+    return (res.items || []).map(mapNote);
+  },
+
+  async generateNotes(params: {
+    libraryId: string;
+    libraryName?: string;
+    kind?: NotesKind;
+    language?: LanguageCode;
+    title?: string;
+    topicFocus?: string;
+  }): Promise<GeneratedNotes> {
+    const res = await apiFetch<any>('/v1/notes', {
+      method: 'POST',
+      body: JSON.stringify({
+        libraryId: params.libraryId,
+        kind: params.kind || 'notes',
+        language: params.language || 'hinglish',
+        title: params.title,
+        topicFocus: params.topicFocus,
+      }),
+    });
+    const mapped = mapNote(res);
+    if (params.libraryName) mapped.libraryName = params.libraryName;
+    return mapped;
+  },
+
+  async saveNotes(note: Omit<GeneratedNotes, 'id' | 'createdAt' | 'updatedAt'>): Promise<GeneratedNotes> {
+    return this.generateNotes({
+      libraryId: note.libraryId,
+      libraryName: note.libraryName,
+      kind: note.kind,
+      language: note.language,
+      title: note.title,
+    });
+  },
+
+  async updateNotes(id: string, contentMd: string, title?: string): Promise<GeneratedNotes> {
+    const res = await apiFetch<any>(`/v1/notes/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ contentMd, title }),
+    });
+    return mapNote(res);
+  },
+
+  async deleteNotes(id: string): Promise<void> {
+    await apiFetch(`/v1/notes/${id}`, { method: 'DELETE' });
   },
 };

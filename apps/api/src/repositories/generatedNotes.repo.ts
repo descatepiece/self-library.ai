@@ -16,6 +16,22 @@ export class GeneratedNotesRepository extends ScopedRepository<GeneratedNoteDoc>
       .toArray();
   }
 
+  async listAll(page = 1, limit = 50): Promise<WithId<GeneratedNoteDoc>[]> {
+    return this.collection
+      .find(this.scoped())
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .toArray();
+  }
+
+  async updateContent(id: ObjectId, contentMd: string, title?: string): Promise<WithId<GeneratedNoteDoc> | null> {
+    const update: any = { contentMd, updatedAt: new Date() };
+    if (title) update.title = title;
+    await this.collection.updateOne(this.scoped({ _id: id } as any), { $set: update });
+    return this.findById(id);
+  }
+
   async setExportKey(id: ObjectId, exportKey: string): Promise<void> {
     await this.collection.updateOne(this.scoped({ _id: id } as any), {
       $set: { exportKey, updatedAt: new Date() },

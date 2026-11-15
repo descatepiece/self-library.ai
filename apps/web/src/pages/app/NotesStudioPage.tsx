@@ -45,15 +45,22 @@ export const NotesStudioPage: React.FC = () => {
 
   useEffect(() => {
     const load = async () => {
-      const data = await api.getNotes();
-      setNotesList(data);
-      if (data.length > 0 && !selectedNote) {
-        setSelectedNote(data[0]);
-        setEditableMarkdown(data[0].contentMd);
+      try {
+        const data = await api.getNotes(targetLibId || activeLibrary?.id);
+        setNotesList(data);
+        if (data.length > 0) {
+          setSelectedNote(data[0]);
+          setEditableMarkdown(data[0].contentMd);
+        } else {
+          setSelectedNote(null);
+          setEditableMarkdown('');
+        }
+      } catch (err) {
+        console.error('Error loading notes', err);
       }
     };
     load();
-  }, []);
+  }, [targetLibId, activeLibrary?.id]);
 
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -71,55 +78,24 @@ export const NotesStudioPage: React.FC = () => {
         summary: `${lib.name} One-Page Exam Summary`,
         flashcards: `${lib.name} Concept Flashcards`,
         formula_sheet: `${lib.name} Formula & Definitions Cheat Sheet`,
-        qa_sheet: `${lib.name} 5 Likely Exam Q&A Sheet`,
+        qa_sheet: `${lib.name} Likely Exam Q&A Sheet`,
       };
 
-      const contentTemplate =
-        kind === 'formula_sheet'
-          ? `# Formula & Definition Sheet: ${lib.name}\n\n` +
-            `### 1. Hooke's Law (हुक का नियम)\n` +
-            `$$\\sigma = E \\cdot \\varepsilon$$\n` +
-            `- **Definition:** Within elastic limits, stress is directly proportional to strain.\n` +
-            `- **Young's Modulus ($E$):** Tensile stiffness measure.\n` +
-            `*(Source: Physics_Sem3_Elasticity.pdf, Page 14)*\n\n` +
-            `### 2. Poisson's Ratio (ν)\n` +
-            `$$\\nu = -\\frac{\\text{Lateral Strain}}{\\text{Longitudinal Strain}}$$\n` +
-            `- **Range:** 0.25 to 0.35 for engineering metals.\n` +
-            `*(Source: Material_Constants_Handwritten.png, Page 1)*`
-          : kind === 'summary'
-          ? `# One-Page Exam Summary: ${lib.name}\n\n` +
-            `### Key Exam Takeaways\n` +
-            `1. **Elasticity:** Materials deform under external force and restore original shape when force is released.\n` +
-            `2. **Moduli of Elasticity:** Young's Modulus (tension), Bulk Modulus (compression), Shear Modulus (torsion).\n` +
-            `3. **Partition of Bengal (1905):** Announced by Lord Curzon on 19 July 1905, leading directly to the Swadeshi Movement.\n\n` +
-            `*(Generated strictly from your notes without outside additions)*`
-          : `# Structured Revision Notes: ${lib.name}\n\n` +
-            `## Overview\nThese notes synthesize all primary concepts parsed from your study materials in **${language}**.\n\n` +
-            `### 1. Core Mechanics\n` +
-            `All formulas and definitions below are verifiable in your uploaded handouts:\n` +
-            `- **Hooke's Law:** $\\sigma = E \\cdot \\varepsilon$ (Page 14)\n` +
-            `- **Bulk Modulus:** $K = -V (dP/dV)$ (Page 16)\n\n` +
-            `### 2. Likely Exam Questions\n` +
-            `1. State Hooke's Law and define Young's Modulus.\n` +
-            `2. What is the significance of Poisson's Ratio in engineering design?\n\n` +
-            `*(Source references linked to original pages)*`;
-
-      const newNote = await api.saveNotes({
-        ownerId: 'user-default',
+      const newNote = await api.generateNotes({
         libraryId: lib.id,
         libraryName: lib.name,
         kind,
         language,
         title: titleMap[kind],
-        contentMd: contentTemplate,
+        topicFocus: topicFocus.trim() || undefined,
       });
 
       setNotesList((prev) => [newNote, ...prev]);
       setSelectedNote(newNote);
       setEditableMarkdown(newNote.contentMd);
       showToast('Revision notes generated from your materials!', 'success');
-    } catch (e) {
-      showToast('Failed to generate notes', 'error');
+    } catch (e: any) {
+      showToast(e?.message || 'Failed to generate notes. Ensure your uploaded documents are processed.', 'error');
     } finally {
       setIsGenerating(false);
     }

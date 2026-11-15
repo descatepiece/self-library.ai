@@ -36,13 +36,16 @@ export const ActiveTestPage: React.FC = () => {
   useEffect(() => {
     const load = async () => {
       if (!testId) return;
-      const tests = await api.getMockTests();
-      const target = tests.find((t) => t.id === testId);
-      if (target) {
-        setTest(target);
-        if (target.timeLimitSeconds && target.timeLimitSeconds > 0) {
-          setSecondsRemaining(target.timeLimitSeconds);
+      try {
+        const target = await api.getMockTest(testId);
+        if (target) {
+          setTest(target);
+          if (target.timeLimitSeconds && target.timeLimitSeconds > 0) {
+            setSecondsRemaining(target.timeLimitSeconds);
+          }
         }
+      } catch (err) {
+        console.error('Failed to load test', err);
       }
     };
     load();
