@@ -46,7 +46,14 @@ export const AskYourNotesPage: React.FC = () => {
   const [mode, setMode] = useState<'strict' | 'extended'>('strict');
   const [answerStyle, setAnswerStyle] = useState<AnswerStyle>(defaultStyle || 'short');
   const [language, setLanguage] = useState<LanguageCode>(user?.preferredLanguage || 'hinglish');
-  const [selectedFileScope, setSelectedFileScope] = useState<string>('all');
+  const [selectedFileScope, setSelectedFileScope] = useState<string>(() => {
+    const pendingFile = sessionStorage.getItem('selflib_selected_file');
+    if (pendingFile) {
+      sessionStorage.removeItem('selflib_selected_file');
+      return pendingFile;
+    }
+    return 'all';
+  });
 
   const [inputQuery, setInputQuery] = useState(() => getDraft<string>('ask_query') || '');
   const [isStreaming, setIsStreaming] = useState(false);
@@ -124,6 +131,28 @@ export const AskYourNotesPage: React.FC = () => {
     setInputQuery('');
     clearDraft('ask_query');
     setIsStreaming(true);
+
+    // Save to recently asked questions in localStorage for Dashboard display
+    try {
+      const matchedDoc = readyDocs.find((d) => d.id === selectedFileScope);
+      const raw = localStorage.getItem('selflib_recent_queries');
+      const list: Array<{ query: string; docId?: string; docName?: string; time: number }> = raw
+        ? JSON.parse(raw)
+        : [];
+      const filtered = list.filter((item) => item.query.trim().toLowerCase() !== query.toLowerCase());
+      const updated = [
+        {
+          query,
+          docId: selectedFileScope !== 'all' ? selectedFileScope : undefined,
+          docName: matchedDoc ? matchedDoc.filename : undefined,
+          time: Date.now(),
+        },
+        ...filtered,
+      ].slice(0, 10);
+      localStorage.setItem('selflib_recent_queries', JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
 
     if (stopTrackingRef.current) stopTrackingRef.current();
     stopTrackingRef.current = startSlowTracking();

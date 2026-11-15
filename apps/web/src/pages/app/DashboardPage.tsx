@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { CreateLibraryModal } from '../../components/shared/CreateLibraryModal';
+import { StudyDocument } from '../../types';
 import {
   MessageSquare,
   Plus,
@@ -16,23 +17,99 @@ import {
   Clock,
   ShieldCheck,
   CheckCircle2,
+  X,
+  Layers,
 } from 'lucide-react';
 
 export const DashboardPage: React.FC = () => {
   const { user, answerStyle } = useAuth();
-  const { libraries, activeLibrary, setActiveLibraryId } = useLibrary();
+  const { libraries, activeLibrary, setActiveLibraryId, documents } = useLibrary();
   const [, setLocation] = useLocation();
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [quickQuestion, setQuickQuestion] = useState('');
+  const [selectedDocId, setSelectedDocId] = useState<string>('all');
+
+  // Available ready documents in current active library
+  const libraryDocs = documents.filter(
+    (d) => (!activeLibrary || d.libraryId === activeLibrary.id) && d.status === 'ready'
+  );
+  const selectedDoc = libraryDocs.find((d) => d.id === selectedDocId);
+
+  // Recently asked questions from localStorage
+  const [recentQueries, setRecentQueries] = useState<
+    Array<{ query: string; docId?: string; docName?: string; time: number }>
+  >(() => {
+    try {
+      const raw = localStorage.getItem('selflib_recent_queries');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const clearRecentQueries = () => {
+    localStorage.removeItem('selflib_recent_queries');
+    setRecentQueries([]);
+  };
+
+  const handleAsk = (queryText: string, docId?: string) => {
+    const text = queryText.trim();
+    if (!text) return;
+    sessionStorage.setItem('selflib_pending_query', text);
+    const target = docId && docId !== 'all' ? docId : selectedDocId !== 'all' ? selectedDocId : undefined;
+    if (target) {
+      sessionStorage.setItem('selflib_selected_file', target);
+    }
+    setLocation('/app/ask');
+  };
 
   const handleAskQuick = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!quickQuestion.trim()) return;
-    // Pass query through session/url
-    sessionStorage.setItem('selflib_pending_query', quickQuestion);
-    setLocation('/app/ask');
+    handleAsk(quickQuestion, selectedDocId);
   };
+
+  // Generate dynamic, document-tailored prompts
+  const getDynamicPrompts = (): string[] => {
+    if (selectedDoc) {
+      const cleanName = selectedDoc.filename.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
+      const list: string[] = [];
+      if (selectedDoc.extractedSnippet && selectedDoc.extractedSnippet.trim().length > 15) {
+        const sentence = selectedDoc.extractedSnippet
+          .split(/[.\n]/)
+          .map((s) => s.trim())
+          .filter((s) => s.length > 10 && s.length < 80 && !s.toLowerCase().includes('extracted from'))[0];
+        if (sentence) {
+          list.push(`Explain: "${sentence}"`);
+        }
+      }
+      list.push(`Summary & key points of ${cleanName}`);
+      list.push(`Important formulas & definitions in ${cleanName}`);
+      list.push(`Top 5 exam questions from ${cleanName}`);
+      return list.slice(0, 3);
+    }
+
+    if (libraryDocs.length > 0) {
+      const list: string[] = [];
+      libraryDocs.slice(0, 3).forEach((d) => {
+        const clean = d.filename.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
+        list.push(`Summary of ${clean}`);
+      });
+      if (list.length < 3) {
+        list.push('Key formulas & definitions across my notes');
+        list.push('Important exam questions from my syllabus');
+      }
+      return list.slice(0, 3);
+    }
+
+    return [
+      'How do I upload PDFs and start asking questions?',
+      'What file formats (PDF, DOCX, PPTX) are supported?',
+      'How does strict grounding prevent exam hallucinations?',
+    ];
+  };
+
+  const activePrompts = getDynamicPrompts();
 
   const todayFormatted = new Intl.DateTimeFormat('en-IN', {
     weekday: 'long',
@@ -99,12 +176,52 @@ export const DashboardPage: React.FC = () => {
           )}
         </div>
 
+        {/* Per-PDF Document Filter Pills */}
+        {libraryDocs.length > 0 && (
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs no-scrollbar">
+            <span className="text-[11px] font-mono text-[var(--text-soft)] whitespace-nowrap">File:</span>
+            <button
+              type="button"
+              onClick={() => setSelectedDocId('all')}
+              className={`px-2.5 py-1 rounded text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
+                selectedDocId === 'all'
+                  ? 'bg-[var(--primary)] text-[var(--primary-fg)] border-[var(--primary)]'
+                  : 'bg-[var(--surface-2)] text-[var(--text-soft)] hover:text-[var(--text)] border-[var(--border)]'
+              }`}
+            >
+              All Notes ({libraryDocs.length})
+            </button>
+            {libraryDocs.map((doc) => (
+              <button
+                key={doc.id}
+                type="button"
+                onClick={() => setSelectedDocId(doc.id)}
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium border transition-colors cursor-pointer max-w-[200px] truncate whitespace-nowrap ${
+                  selectedDocId === doc.id
+                    ? 'bg-[var(--primary)] text-[var(--primary-fg)] border-[var(--primary)]'
+                    : 'bg-[var(--surface-2)] text-[var(--text-soft)] hover:text-[var(--text)] border-[var(--border)]'
+                }`}
+                title={doc.filename}
+              >
+                <FileText className="w-3 h-3 shrink-0" />
+                <span className="truncate">{doc.filename}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
         <form onSubmit={handleAskQuick} className="flex flex-col sm:flex-row gap-2.5">
           <input
             type="text"
             value={quickQuestion}
             onChange={(e) => setQuickQuestion(e.target.value)}
-            placeholder="e.g. What is Hooke’s Law and the formula for Young’s Modulus?..."
+            placeholder={
+              selectedDoc
+                ? `Ask anything from "${selectedDoc.filename}"...`
+                : libraryDocs.length > 0
+                ? `Ask anything from ${activeLibrary?.name || 'your notes'}...`
+                : 'Upload a study note to start asking questions...'
+            }
             className="flex-1 px-4 py-2.5 rounded-lg bg-[var(--surface-2)] text-sm text-[var(--text)] border border-[var(--border)] placeholder:text-[var(--text-soft)] focus:outline-none focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)]"
           />
           <Button type="submit" variant="primary" size="md">
@@ -112,26 +229,55 @@ export const DashboardPage: React.FC = () => {
           </Button>
         </form>
 
+        {/* Dynamic Quick Prompts (Tailored per PDF) */}
         <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-[var(--text-soft)]">
-          <span className="text-[11px] font-mono text-[var(--text-soft)]">Quick Prompts:</span>
-          {[
-            'Hooke’s Law formula with citations',
-            'Poisson’s ratio for standard metals',
-            '1905 Bengal Partition historical context',
-          ].map((prompt, i) => (
+          <span className="text-[11px] font-mono text-[var(--text-soft)] flex items-center gap-1">
+            <Sparkles className="w-3 h-3 text-[var(--primary)]" />
+            {selectedDoc ? `Prompts for ${selectedDoc.filename}:` : 'Quick Prompts:'}
+          </span>
+          {activePrompts.map((prompt, i) => (
             <button
               key={i}
               type="button"
-              onClick={() => {
-                sessionStorage.setItem('selflib_pending_query', prompt);
-                setLocation('/app/ask');
-              }}
-              className="text-xs px-2.5 py-1 rounded bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border border-[var(--border)] transition-colors text-[var(--text)] cursor-pointer"
+              onClick={() => handleAsk(prompt, selectedDoc?.id)}
+              className="text-xs px-2.5 py-1 rounded bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border border-[var(--border)] transition-colors text-[var(--text)] cursor-pointer text-left"
             >
               {prompt}
             </button>
           ))}
         </div>
+
+        {/* Recently Asked Questions Section */}
+        {recentQueries.length > 0 && (
+          <div className="pt-2 border-t border-[var(--border)] flex flex-wrap items-center gap-2 text-xs">
+            <span className="text-[11px] font-mono text-[var(--text-soft)] flex items-center gap-1">
+              <Clock className="w-3 h-3" />
+              Recently Asked:
+            </span>
+            {recentQueries.slice(0, 4).map((item, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => handleAsk(item.query, item.docId)}
+                className="text-[11px] px-2 py-0.5 rounded bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border border-[var(--border)]/70 transition-colors text-[var(--text)] flex items-center gap-1 cursor-pointer max-w-[220px] truncate"
+                title={item.query}
+              >
+                <span className="truncate">&quot;{item.query}&quot;</span>
+                {item.docName && (
+                  <span className="text-[9px] font-mono opacity-60 ml-0.5">({item.docName.slice(0, 10)})</span>
+                )}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={clearRecentQueries}
+              className="text-[10px] text-[var(--text-soft)] hover:text-[var(--danger)] transition-colors ml-auto flex items-center gap-0.5 cursor-pointer"
+              title="Clear recent questions"
+            >
+              <X className="w-2.5 h-2.5" /> Clear
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Recent Libraries Section */}
