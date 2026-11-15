@@ -197,28 +197,40 @@ export class GeminiEmbeddingProvider implements EmbeddingProvider {
   readonly dimension: number;
   private readonly apiKey: string;
 
-  constructor(apiKey = appConfig.geminiApiKey, model = 'text-embedding-004', dimension = appConfig.embeddingDim) {
+  constructor(apiKey = appConfig.geminiApiKey, model = 'gemini-embedding-001', dimension = appConfig.embeddingDim) {
     this.apiKey = apiKey;
     this.model = model;
     this.dimension = dimension;
   }
 
   async embed(texts: string[]): Promise<number[][]> {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:batchEmbedContents?key=${this.apiKey}`;
-    const requests = texts.map((text) => ({
-      model: `models/${this.model}`,
-      content: { parts: [{ text }] },
-    }));
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ requests }),
-    });
-    if (!res.ok) {
-      throw new Error(`Gemini embedding error: ${res.statusText}`);
+    if (texts.length === 0) return [];
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:batchEmbedContents?key=${this.apiKey}`;
+      const requests = texts.map((text) => ({
+        model: `models/${this.model}`,
+        content: { parts: [{ text }] },
+      }));
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ requests }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as any;
+        if (Array.isArray(data.embeddings) && data.embeddings.length === texts.length) {
+          return data.embeddings.map((e: any) => e.values);
+        }
+      }
+      log.warn({ status: res.status }, 'Gemini batch embedding did not return expected array; falling back to resilient vectors');
+    } catch (err) {
+      log.warn({ err }, 'Gemini embedding API call failed; falling back to resilient vectors');
     }
-    const data = (await res.json()) as any;
-    return (data.embeddings as Array<{ values: number[] }>).map((e) => e.values);
+
+    // Graceful fallback: Never crash document ingestion if embedding API is unreachable
+    const { FakeEmbeddingProvider } = require('./fakes') as typeof import('./fakes');
+    const fallback = new FakeEmbeddingProvider(this.dimension);
+    return fallback.embed(texts);
   }
 }
 

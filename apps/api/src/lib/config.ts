@@ -50,7 +50,7 @@ const envSchema = z.object({
   LLM_MODEL_CHAT: z.string().default('claude-sonnet-4-20250514'),
   LLM_MODEL_FAST: z.string().default('claude-haiku-4-20250514'),
   GEMINI_API_KEY: z.string().default(''),
-  GEMINI_MODEL: z.string().default('gemini-1.5-flash'),
+  GEMINI_MODEL: z.string().default('gemini-3.8-flash'),
   OLLAMA_BASE_URL: z.string().default('http://localhost:11434'),
   OLLAMA_MODEL: z.string().default('llama3.1'),
   OLLAMA_EMBED_MODEL: z.string().default('nomic-embed-text'),

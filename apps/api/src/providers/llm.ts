@@ -152,7 +152,7 @@ export class GeminiLlmProvider implements LlmProvider {
 
   constructor(apiKey = appConfig.geminiApiKey, model = appConfig.geminiModel) {
     this.apiKey = apiKey;
-    this.model = model && !model.includes('3.8') ? model : 'gemini-1.5-flash';
+    this.model = model || 'gemini-3.8-flash';
   }
 
   private buildBody(prompt: LlmPrompt) {
