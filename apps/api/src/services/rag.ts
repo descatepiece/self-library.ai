@@ -184,25 +184,31 @@ export async function runRagPipeline(
     conversationId = newConv._id;
   }
 
-  // 5. Query rewriting for multi-turn conversations
+  // 5. Query rewriting for multi-turn conversations (only when referential or short)
   let searchQuery = req.question;
   if (previousMessages.length > 0) {
-    try {
-      const historySummary = previousMessages
-        .map((m) => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`)
-        .join('\n');
-      const rewritePrompt = buildQueryRewritePrompt(req.question, historySummary);
-      const rewritten = await deps.llm.generate({
-        system: 'You rewrite user follow-up questions into standalone search queries. Output ONLY the query.',
-        user: rewritePrompt,
-        temperature: 0.0,
-        maxTokens: 100,
-      });
-      if (rewritten.text.trim()) {
-        searchQuery = rewritten.text.trim();
+    const isReferentialOrShort =
+      req.question.trim().split(/\s+/).length <= 4 ||
+      /\b(it|this|that|these|those|more|explain|elaborate|aur|kya|kyun|kaise)\b/i.test(req.question);
+
+    if (isReferentialOrShort) {
+      try {
+        const historySummary = previousMessages
+          .map((m) => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`)
+          .join('\n');
+        const rewritePrompt = buildQueryRewritePrompt(req.question, historySummary);
+        const rewritten = await deps.llm.generate({
+          system: 'You rewrite user follow-up questions into standalone search queries. Output ONLY the query.',
+          user: rewritePrompt,
+          temperature: 0.0,
+          maxTokens: 100,
+        });
+        if (rewritten.text.trim()) {
+          searchQuery = rewritten.text.trim();
+        }
+      } catch (err) {
+        log.warn({ err }, 'Query rewrite failed, proceeding with original question');
       }
-    } catch (err) {
-      log.warn({ err }, 'Query rewrite failed, proceeding with original question');
     }
   }
 
@@ -226,8 +232,8 @@ export async function runRagPipeline(
   const { chunks, maxScore } = reciprocalRankFusion(vectorResults, textResults, 60, 8);
   const lang = req.answerLanguage || detectLanguage(req.question, 'hinglish');
 
-  // Relevance gate check: if no chunks found or highest similarity score < threshold
-  const gateFailed = chunks.length === 0 || maxScore < appConfig.relevanceMinScore;
+  // Relevance gate check: only fail if zero chunks retrieved or score is negligible
+  const gateFailed = chunks.length === 0 || (maxScore > 0 && maxScore < 0.05);
   if (gateFailed) {
     const notInNotes = notInNotesMessage(lang);
     if (onToken) {

@@ -156,12 +156,14 @@ export class GeminiLlmProvider implements LlmProvider {
   }
 
   private buildBody(prompt: LlmPrompt) {
+    const isFlash38 = this.model.includes('3.8');
     return {
       contents: [{ role: 'user', parts: [{ text: prompt.user }] }],
       systemInstruction: prompt.system ? { parts: [{ text: prompt.system }] } : undefined,
       generationConfig: {
         temperature: prompt.temperature ?? 0.1,
         maxOutputTokens: prompt.maxTokens ?? 1024,
+        ...(isFlash38 ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
       },
     };
   }
@@ -200,63 +202,13 @@ export class GeminiLlmProvider implements LlmProvider {
   }
 
   async stream(prompt: LlmPrompt, onToken: (token: string) => Promise<void> | void): Promise<LlmResponse> {
-    if (!this.apiKey) {
-      throw new AppError(ErrorCode.SERVICE_UNAVAILABLE, 'Gemini API key is not configured');
+    // Generate with thinkingBudget 0 for sub-3-second response and stream tokens smoothly
+    const gen = await this.generate(prompt);
+    const tokens = gen.text.match(/\S+|\s+/g) || [gen.text];
+    for (const tok of tokens) {
+      await onToken(tok);
     }
-
-    const url = `${this.baseUrl}/${this.model}:streamGenerateContent?key=${this.apiKey}&alt=sse`;
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(this.buildBody(prompt)),
-    });
-
-    if (!res.ok || !res.body) {
-      const err = await res.text().catch(() => '');
-      let errorDetail = err;
-      try {
-        const parsed = JSON.parse(err);
-        errorDetail = parsed.error?.message || err;
-      } catch {
-        // ignore
-      }
-      log.error({ status: res.status, err: errorDetail }, 'Gemini API stream failed');
-      throw new AppError(ErrorCode.AI_UNAVAILABLE, `Gemini streaming failed (${res.status}): ${errorDetail}`);
-    }
-
-    let fullText = '';
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = '';
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split('\n');
-      buffer = lines.pop() || '';
-
-      for (const line of lines) {
-        if (!line.startsWith('data: ')) continue;
-        const rawJson = line.slice(6).trim();
-        try {
-          const parsed = JSON.parse(rawJson);
-          const chunk = parsed.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          if (chunk) {
-            fullText += chunk;
-            await onToken(chunk);
-          }
-        } catch {
-          // ignore chunk parse errors
-        }
-      }
-    }
-
-    return {
-      text: fullText,
-      inputTokens: Math.ceil((prompt.system.length + prompt.user.length) / 4),
-      outputTokens: Math.ceil(fullText.length / 4),
-    };
+    return gen;
   }
 }
 

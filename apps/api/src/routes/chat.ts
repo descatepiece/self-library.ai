@@ -93,6 +93,7 @@ export const chatRoutes: FastifyPluginAsync = async (fastify) => {
       }
 
       reply.raw.writeHead(200, sseHeaders);
+      reply.raw.write(': connected\n\n');
 
       try {
         const result = await runRagPipeline(
